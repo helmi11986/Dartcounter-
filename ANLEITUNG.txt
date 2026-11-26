@@ -1,0 +1,38 @@
+DART BOARD APP (Android) - so wird daraus eine APK-Datei
+=========================================================
+
+Die App zeigt die Board-Seite des Turnier-Servers im Vollbild:
+- Bildschirm bleibt an, Querformat, Zurueck-Taste gesperrt
+- Server nicht erreichbar: Hinweis und automatischer neuer Versuch alle 5 Sekunden
+- Server-Adresse, Board-Nummer und PIN stehen in der App (einmal pro Tablet)
+
+1) APK bauen (einmal, am PC)
+   - Android Studio installieren (kostenlos, developer.android.com/studio)
+   - "Open" -> diesen Ordner (DartBoardApp) waehlen, warten bis die Synchronisierung fertig ist
+     (braucht Internet, laedt Android-Bausteine herunter)
+   - Menue Build -> Build Bundle(s) / APK(s) -> Build APK(s)
+   - Datei liegt danach in:  app\build\outputs\apk\debug\app-debug.apk
+
+2) Auf jedem Tablet installieren
+   - APK per USB-Kabel, Cloud oder E-Mail aufs Tablet bringen
+   - Antippen und Installation aus "unbekannten Quellen" erlauben
+   - Die App heisst "Dart Board"
+
+3) Beim ersten Start einrichten
+   - Server-Adresse eintragen, z. B. 192.168.178.20 (Port 8080 wird ergaenzt)
+     Die Adresse steht im Fenster von start.bat und in der Turnierleitung
+   - Board-Nummer 1 bis 8 und Board-PIN eintragen
+   - Speichern. Die Board-Seite oeffnet sich.
+
+4) Einstellungen spaeter aendern
+   - 5x schnell in die obere rechte Bildschirmecke tippen
+
+5) Tablet festsetzen (empfohlen)
+   - Beim ersten Start fragt Android evtl. nach "Bildschirm anpinnen": bestaetigen.
+   - Sonst: Einstellungen -> Sicherheit -> Bildschirm anpinnen aktivieren.
+   - Ausloesen: Zurueck + Uebersicht gleichzeitig halten (je nach Tablet).
+
+Hinweise
+- Die App ist nicht getestet: ich konnte hier kein Android bauen oder ausfuehren.
+  Bitte erst mit einem Tablet ausprobieren.
+- Es ist eine Debug-APK fuer den eigenen Gebrauch, nicht fuer den Play Store.
