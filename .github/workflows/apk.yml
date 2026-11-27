@@ -16,14 +16,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - run: gradle assembleDebug
+      - run: gradle assembleBoardDebug assembleLeitungDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: dart-board-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: dart-apks
+          path: app/build/outputs/apk/*/debug/*.apk
       - name: APK in Zweig apk-build ablegen
         run: |
-          mkdir /tmp/out && cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/dart-board.apk
+          mkdir /tmp/out && cp app/build/outputs/apk/board/debug/app-board-debug.apk /tmp/out/dart-board.apk && cp app/build/outputs/apk/leitung/debug/app-leitung-debug.apk /tmp/out/dart-turnierleitung.apk
           cd /tmp/out && git init -q -b apk-build && git config user.name "github-actions" && git config user.email "actions@github.com"
-          git add dart-board.apk && git commit -q -m "APK ${GITHUB_SHA}"
+          git add . && git commit -q -m "APK ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" apk-build

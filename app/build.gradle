@@ -4,12 +4,27 @@ plugins {
 android {
     namespace 'de.dart.board'
     compileSdk 34
+    buildFeatures { buildConfig true }
     defaultConfig {
-        applicationId 'de.dart.board'
         minSdk 23
         targetSdk 34
         versionCode 1
         versionName '1.0'
+    }
+    flavorDimensions 'rolle'
+    productFlavors {
+        board {
+            dimension 'rolle'
+            applicationId 'de.dart.board'
+            buildConfigField 'int', 'MODE', '0'
+            manifestPlaceholders = [appLabel: 'Dart Board']
+        }
+        leitung {
+            dimension 'rolle'
+            applicationId 'de.dart.leitung'
+            buildConfigField 'int', 'MODE', '1'
+            manifestPlaceholders = [appLabel: 'Dart Turnierleitung']
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
