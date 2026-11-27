@@ -18,7 +18,9 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -26,7 +28,7 @@ import android.widget.TextView;
 import java.net.URLEncoder;
 
 /**
- * Dart-Board-App: zeigt die Board-Seite des Turnier-Servers im Vollbild.
+ * Dart-Turnier-App: zeigt Board-Seite, Turnierleitung oder Beamer-Ansicht des Turnier-Servers im Vollbild.
  * Einstellungen (Server, Board, PIN) oeffnen: 5x schnell oben rechts in die Ecke tippen.
  */
 public class MainActivity extends Activity {
@@ -87,8 +89,9 @@ public class MainActivity extends Activity {
         host = host.replaceFirst("^https?://", "").replaceAll("/.*$", "");
         if (!host.contains(":")) host += ":8080";
         String pin = sp.getString("pin", "");
-        String url = "http://" + host + "/board/" + sp.getInt("board", 1);
-        try { if (!pin.isEmpty()) url += "?pin=" + URLEncoder.encode(pin, "UTF-8"); } catch (Exception ignored) { }
+        int mode = sp.getInt("mode", 0);
+        String url = "http://" + host + (mode == 1 ? "/admin" : mode == 2 ? "/beamer" : "/board/" + sp.getInt("board", 1));
+        try { if (mode != 2 && !pin.isEmpty()) url += "?pin=" + URLEncoder.encode(pin, "UTF-8"); } catch (Exception ignored) { }
         return url;
     }
 
@@ -100,7 +103,7 @@ public class MainActivity extends Activity {
 
     private void showOffline() {
         String html = "<html><body style='background:#111;color:#eee;font-family:sans-serif;text-align:center;padding-top:20vh'>"
-                + "<h1>Server nicht erreichbar</h1><p>Board " + sp.getInt("board", 1)
+                + "<h1>Server nicht erreichbar</h1><p>Ansicht: " + (sp.getInt("mode", 0) == 1 ? "Turnierleitung" : sp.getInt("mode", 0) == 2 ? "Beamer" : "Board " + sp.getInt("board", 1))
                 + " &ndash; neuer Versuch in 5 Sekunden ...</p><p style='color:#888'>Gleiches WLAN? Server am PC gestartet?</p></body></html>";
         web.loadDataWithBaseURL(null, html, "text/html", "utf-8", null);
         h.removeCallbacks(retry);
@@ -125,11 +128,19 @@ public class MainActivity extends Activity {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(48, 24, 48, 0);
+        TextView mt = new TextView(this);
+        mt.setText("Ansicht");
+        box.addView(mt);
+        final Spinner mode = new Spinner(this);
+        mode.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_spinner_dropdown_item,
+                new String[] { "Board (Tablet am Board)", "Turnierleitung (Admin)", "Beamer / Livestand" }));
+        mode.setSelection(sp.getInt("mode", 0));
+        box.addView(mode);
         final EditText host = field(box, "Server-Adresse (z. B. 192.168.178.20 oder 192.168.178.20:8080)",
                 sp.getString("host", ""), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        final EditText board = field(box, "Board-Nummer (1 bis 8)",
+        final EditText board = field(box, "Board-Nummer (nur bei Ansicht Board)",
                 String.valueOf(sp.getInt("board", 1)), InputType.TYPE_CLASS_NUMBER);
-        final EditText pin = field(box, "Board-PIN", sp.getString("pin", ""), InputType.TYPE_CLASS_TEXT);
+        final EditText pin = field(box, "PIN (Board-PIN bzw. Admin-PIN der Turnierleitung)", sp.getString("pin", ""), InputType.TYPE_CLASS_TEXT);
 
         AlertDialog.Builder d = new AlertDialog.Builder(this);
         d.setTitle("Einstellungen");
@@ -147,8 +158,10 @@ public class MainActivity extends Activity {
                 String hs = host.getText().toString().trim();
                 int bn;
                 try { bn = Integer.parseInt(board.getText().toString().trim()); } catch (Exception e) { bn = 0; }
+                int md = mode.getSelectedItemPosition();
+                if (md != 0 && bn < 1) bn = 1;
                 if (hs.isEmpty() || bn < 1 || bn > 99) { host.setError("Adresse und Board 1-99 angeben"); return; }
-                sp.edit().putString("host", hs).putInt("board", bn).putString("pin", pin.getText().toString().trim()).apply();
+                sp.edit().putString("host", hs).putInt("board", bn).putInt("mode", md).putString("pin", pin.getText().toString().trim()).apply();
                 dlg.dismiss();
                 load();
             }
@@ -166,7 +179,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         immersive();
-        try { startLockTask(); } catch (Exception ignored) { }
+        if (sp.getInt("mode", 0) == 0) { try { startLockTask(); } catch (Exception ignored) { } }
         web.onResume();
     }
 
