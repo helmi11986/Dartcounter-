@@ -24,6 +24,11 @@ Die App zeigt die Board-Seite des Turnier-Servers im Vollbild:
    - Board-Nummer 1 bis 8 und Board-PIN eintragen
    - Speichern. Die Board-Seite oeffnet sich.
 
+3b) Einrichten per QR-Code (einfacher)
+   - In den Einstellungen "QR-Code scannen" antippen (Kamera-Erlaubnis bestaetigen)
+   - In der Turnierleitung am PC: Live > Boards und Tablets > bei dem Board auf "QR" tippen
+   - Den Code scannen: Adresse, Board-Nummer und PIN werden uebernommen und gespeichert
+
 4) Einstellungen spaeter aendern
    - 5x schnell in die obere rechte Bildschirmecke tippen
 

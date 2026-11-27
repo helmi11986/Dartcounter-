@@ -3,6 +3,12 @@ package de.dart.board;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.widget.Button;
+import android.widget.Toast;
+import com.google.zxing.integration.android.IntentIntegrator;
+import com.google.zxing.integration.android.IntentResult;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -37,6 +43,8 @@ public class MainActivity extends Activity {
     private int taps = 0;
     private long firstTap = 0;
     private boolean dialogOpen = false;
+    private AlertDialog curDlg;
+    private EditText curHost, curBoard, curPin;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -132,6 +140,20 @@ public class MainActivity extends Activity {
                 String.valueOf(sp.getInt("board", 1)), InputType.TYPE_CLASS_NUMBER) : null;
         final EditText pin = field(box, BuildConfig.MODE == 0 ? "Board-PIN" : "Admin-PIN (Turnierleitung)", sp.getString("pin", ""), InputType.TYPE_CLASS_TEXT);
 
+        curHost = host; curBoard = board; curPin = pin;
+        Button scan = new Button(this);
+        scan.setText("QR-Code scannen (aus der Turnierleitung)");
+        scan.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                IntentIntegrator ii = new IntentIntegrator(MainActivity.this);
+                ii.setDesiredBarcodeFormats(IntentIntegrator.QR_CODE);
+                ii.setPrompt("QR-Code der Turnierleitung scannen (Live > Boards und Tablets > QR)");
+                ii.setBeepEnabled(false);
+                ii.setOrientationLocked(false);
+                ii.initiateScan();
+            }
+        });
+        box.addView(scan);
         AlertDialog.Builder d = new AlertDialog.Builder(this);
         d.setTitle("Einstellungen");
         d.setView(box);
@@ -139,6 +161,7 @@ public class MainActivity extends Activity {
         d.setPositiveButton("Speichern", null);
         if (!sp.getString("host", "").isEmpty()) d.setNegativeButton("Abbrechen", null);
         final AlertDialog dlg = d.create();
+        curDlg = dlg;
         dlg.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() {
             @Override public void onDismiss(android.content.DialogInterface x) { dialogOpen = false; }
         });
@@ -155,6 +178,33 @@ public class MainActivity extends Activity {
                 load();
             }
         });
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        IntentResult r = IntentIntegrator.parseActivityResult(req, res, data);
+        if (r == null) { super.onActivityResult(req, res, data); return; }
+        String txt = r.getContents();
+        if (txt == null) return;
+        try {
+            Uri u = Uri.parse(txt.trim());
+            String auth = u.getAuthority();
+            if (auth == null || auth.isEmpty() || (u.getScheme() != null && !u.getScheme().startsWith("http"))) throw new Exception();
+            String pin = u.getQueryParameter("pin");
+            int bn = sp.getInt("board", 1);
+            java.util.List<String> seg = u.getPathSegments();
+            if (BuildConfig.MODE == 0 && seg.size() >= 2 && seg.get(0).equals("board")) {
+                try { bn = Integer.parseInt(seg.get(1)); } catch (Exception ignored) { }
+            }
+            SharedPreferences.Editor ed = sp.edit().putString("host", auth).putInt("board", bn);
+            if (pin != null && !pin.isEmpty()) ed.putString("pin", pin);
+            ed.apply();
+            if (curDlg != null) { try { curDlg.dismiss(); } catch (Exception ignored) { } }
+            Toast.makeText(this, "Gespeichert: " + auth + (BuildConfig.MODE == 0 ? " / Board " + bn : ""), Toast.LENGTH_LONG).show();
+            load();
+        } catch (Exception e) {
+            Toast.makeText(this, "Das ist kein Turnier-QR-Code.", Toast.LENGTH_LONG).show();
+        }
     }
 
     private void immersive() {
