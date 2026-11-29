@@ -428,36 +428,74 @@ function openBeamer(immer) {
 }
 /* ---------- Tunnel (cloudflared, optional) ---------- */
 const { spawn } = require('child_process');
-let tunnelUrl = '', tproc = null, tState = cfg.tunnel === false || cfg.publicUrl ? 'off' : 'starting', tTry = 0;
+let tunnelUrl = '', tState = cfg.tunnel === false || cfg.publicUrl ? 'off' : 'starting', tTry = 0;
 const pubUrl = () => cfg.publicUrl || tunnelUrl;
 function tunnelInfo() {
   if (cfg.publicUrl || tunnelUrl) return '';
   return tState === 'missing' ? 'Online-Livestand aus: cloudflared fehlt (siehe LIESMICH, Abschnitt Online-Livestand).'
     : tState === 'starting' ? 'Online-Tunnel startet ... (die Seite aktualisiert sich selbst).' : '';
 }
+// Der Tunnel laeuft als eigenstaendiger Prozess weiter, wenn der Server abstuerzt und
+// von start.bat neu gestartet wird. So bleibt die Online-Adresse (QR-Codes!) gleich.
+const TF = path.join(DATA, 'tunnel.json'), TLOG = path.join(LOGD, 'cloudflared.log');
+let tPid = 0, tWatch = null;
+function pidAlive(pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
+function isCloudflared(pid) {
+  try {
+    if (process.platform === 'win32') return /cloudflared/i.test(require('child_process').execSync('tasklist /FI "PID eq ' + pid + '" /NH', { windowsHide: true }).toString());
+    return /cloudflared/.test(fs.readFileSync('/proc/' + pid + '/cmdline', 'utf8'));
+  } catch (e) { return false; }
+}
+function tunnelWatch() {
+  clearInterval(tWatch);
+  tWatch = setInterval(() => {
+    if (tPid && pidAlive(tPid)) return;
+    clearInterval(tWatch); tPid = 0;
+    if (tunnelUrl) log('Online-Tunnel beendet, starte neu (neue Adresse) ...');
+    tunnelUrl = ''; tState = 'starting'; try { fs.unlinkSync(TF); } catch (e) {}
+    setTimeout(startTunnel, Math.min(60000, 5000 * (++tTry)));
+  }, 15000);
+}
 function startTunnel() {
   if (cfg.tunnel === false || cfg.publicUrl) return;
+  // 1) Laeuft noch ein Tunnel vom letzten Serverstart? Dann weiterbenutzen.
+  try {
+    const t = JSON.parse(fs.readFileSync(TF, 'utf8'));
+    if (t && t.pid && t.url && t.port === cfg.publicPort && pidAlive(t.pid) && isCloudflared(t.pid)) {
+      tPid = t.pid; tunnelUrl = t.url; tState = 'ok'; tTry = 0;
+      log('Online-Livestand bereit (Tunnel laeuft weiter, gleiche Adresse): ' + tunnelUrl + '/live');
+      tunnelWatch(); return;
+    }
+  } catch (e) {}
+  // 2) Neuen Tunnel starten, unabhaengig vom Server-Prozess
   const exe = process.platform === 'win32' ? 'cloudflared.exe' : 'cloudflared', loc = path.join(ROOT, exe);
   const bin = fs.existsSync(loc) ? loc : exe;
-  let p; tState = 'starting';
-  try { p = spawn(bin, ['tunnel', '--no-autoupdate', '--url', 'http://127.0.0.1:' + cfg.publicPort], { windowsHide: true }); }
-  catch (e) { tState = 'missing'; log('Online-Livestand: cloudflared konnte nicht gestartet werden:', e.message); return; }
-  tproc = p;
+  let p, out; tState = 'starting';
+  try {
+    out = fs.openSync(TLOG, 'w');
+    p = spawn(bin, ['tunnel', '--no-autoupdate', '--url', 'http://127.0.0.1:' + cfg.publicPort], { windowsHide: true, detached: true, stdio: ['ignore', out, out] });
+  } catch (e) { tState = 'missing'; log('Online-Livestand: cloudflared konnte nicht gestartet werden:', e.message); return; }
+  try { fs.closeSync(out); } catch (e) {}
   p.on('error', e => {
-    tproc = null;
-    if (e.code === 'ENOENT') { tState = 'missing'; log('Online-Livestand: cloudflared nicht gefunden. Optional, siehe LIESMICH (cloudflared-installieren.bat). Der Livestand laeuft weiter im WLAN.'); }
+    tPid = 0; clearInterval(tWatch);
+    if (e.code === 'ENOENT') { tState = 'missing'; log('Online-Livestand: cloudflared nicht gefunden. Optional, siehe LIESMICH. Der Livestand laeuft weiter im WLAN.'); }
     else log('Online-Livestand-Fehler:', e.message);
   });
-  const on = d => { const m = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/.exec(String(d)); if (m && m[0] !== tunnelUrl) { tunnelUrl = m[0]; tState = 'ok'; tTry = 0; log('Online-Livestand bereit: ' + tunnelUrl + '/live'); } };
-  p.stdout.on('data', on); p.stderr.on('data', on);
-  p.on('exit', code => {
-    const was = tunnelUrl; tunnelUrl = ''; tproc = null;
-    if (tState === 'missing') return;
-    tState = 'starting'; if (was) log('Online-Tunnel getrennt (Code ' + code + '), versuche neu ...');
-    setTimeout(startTunnel, Math.min(60000, 5000 * (++tTry)));
-  });
+  p.unref(); tPid = p.pid;
+  let n = 0;
+  const poll = setInterval(() => {
+    if (tState === 'missing') return clearInterval(poll);
+    let txt = ''; try { txt = fs.readFileSync(TLOG, 'utf8'); } catch (e) {}
+    const m = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/.exec(txt);
+    if (m) {
+      clearInterval(poll); tunnelUrl = m[0]; tState = 'ok'; tTry = 0;
+      try { fs.writeFileSync(TF, JSON.stringify({ pid: tPid, url: tunnelUrl, port: cfg.publicPort, at: Date.now() })); } catch (e) {}
+      log('Online-Livestand bereit: ' + tunnelUrl + '/live');
+    } else if (++n > 120) { clearInterval(poll); log('Online-Tunnel: keine Adresse erhalten (Internet?). Neuer Versuch ...'); try { process.kill(tPid); } catch (e) {} }
+  }, 1000);
+  tunnelWatch();
 }
 setTimeout(startTunnel, 1500);
 
-function bye() { log('Server wird beendet, speichere ...'); dirty = true; saveNow(); try { if (tproc) tproc.kill(); } catch (e) {} process.exit(0); }
+function bye() { log('Server wird beendet, speichere ...'); dirty = true; saveNow(); process.exit(0); }
 process.on('SIGINT', bye); process.on('SIGTERM', bye);

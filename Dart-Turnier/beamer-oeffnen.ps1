@@ -27,6 +27,7 @@ $argl = @(
   "--user-data-dir=`"$prof`"",
   '--no-first-run', '--no-default-browser-check', '--disable-session-crashed-bubble',
   '--autoplay-policy=no-user-gesture-required',
+  '--disable-features=Translate', '--lang=de',
   "--window-position=$($b.X),$($b.Y)",
   "--window-size=$($b.Width),$($b.Height)",
   '--kiosk',

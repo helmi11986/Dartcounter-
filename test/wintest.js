@@ -38,6 +38,9 @@ const BASE = h => 'http://' + h + ':8080';
     for (const v of [100, 85, 140]) await turn(T[0], v);
     await sleep(1500); await bm.evaluate(() => { BP = bmPages(S.tour).findIndex(p => p.k === 'L'); render() }); await bm.waitForTimeout(800); await bm.screenshot({ path: OUT + '/beamer-halbfinale.png' });
     const before = await a.evaluate(() => Object.keys(S.res).length);
+    const info = async () => { try { const r = await fetch(BASE('127.0.0.1') + '/api/info', { headers: { 'x-pin': '111111' } }); return (await r.json()).publicUrl || '' } catch (e) { return '' } };
+    let url1 = ''; for (let i = 0; i < 60 && !url1; i++) { url1 = await info(); if (!url1) await sleep(2000) }
+    ok('Online-Adresse vor dem Absturz', !!url1, url1);
     // --- harter Abbruch: nur den Server-Prozess (Port 8080) beenden; start.bat startet ihn neu
     const pid = execSync('powershell -NoProfile -Command "(Get-NetTCPConnection -LocalPort 8080 -State Listen).OwningProcess"').toString().trim().split(/\s+/)[0];
     execSync('taskkill /F /PID ' + pid); ok('Server hart beendet (PID ' + pid + ')', true);
@@ -47,6 +50,10 @@ const BASE = h => 'http://' + h + ':8080';
     let back = false; for (let i = 0; i < 30 && !back; i++) { await sleep(1000); try { const r = await fetch(BASE('127.0.0.1') + '/healthz'); back = r.ok } catch (e) {} }
     ok('start.bat hat den Server neu gestartet', back);
     await sleep(8000);
+    let url2 = ''; for (let i = 0; i < 30 && !url2; i++) { url2 = await info(); if (!url2) await sleep(2000) }
+    ok('Online-Adresse nach dem Neustart gleich', url1 && url1 === url2, url2);
+    let reach = false; for (let i = 0; i < 20 && !reach && url2; i++) { try { const r = await fetch(url2 + '/api/snapshot'); reach = r.ok } catch (e) {} if (!reach) await sleep(3000) }
+    ok('Online-Livestand nach dem Neustart aus dem Internet erreichbar', reach);
     ok('Ergebnisse nach Neustart vollständig', await a.evaluate(() => Object.keys(S.res).length) === before, before + ' -> ' + await a.evaluate(() => Object.keys(S.res).length));
     ok('Tablet wieder verbunden, Postausgang leer', await T[0].evaluate(() => NET.pend === 0 && NET.conn), JSON.stringify(await T[0].evaluate(() => ({ pend: NET.pend, conn: NET.conn }))));
     const lv = await a.evaluate(() => { const x = S.live[1]; return x && x.rem }); ok('Halbfinale-Stand auf dem Server inkl. Wurf während Ausfall', lv && lv.join('/'), lv && lv.join('/'));
