@@ -1,0 +1,44 @@
+name: Dauertest auf Windows
+on:
+  push:
+    branches: [dauertest]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  dauertest:
+    runs-on: windows-latest
+    timeout-minutes: 215
+    steps:
+      - uses: actions/checkout@v4
+      - name: Node.js und cloudflared aus dem Zweig node-build holen
+        shell: bash
+        run: |
+          git fetch -q --depth 1 origin node-build
+          git worktree add ../nb FETCH_HEAD
+          mkdir -p Dart-Turnier/node ergebnis
+          cp ../nb/node.exe ../nb/LICENSE.txt Dart-Turnier/node/
+          cp ../nb/cloudflared.exe Dart-Turnier/
+      - name: Feste Test-PINs
+        shell: pwsh
+        run: '{"port":8080,"adminPin":"111111","boardPin":"222222","publicPort":8081,"tunnel":true,"publicUrl":""}' | Set-Content -Encoding ascii Dart-Turnier\config.json
+      - name: start.bat starten
+        shell: pwsh
+        run: |
+          Start-Process -FilePath cmd.exe -ArgumentList '/c','start.bat' -WorkingDirectory "$PWD\Dart-Turnier"
+          $ok=$false; for($i=0;$i -lt 120 -and -not $ok;$i++){ Start-Sleep 1; try { $ok=(Invoke-WebRequest -UseBasicParsing http://localhost:8080/healthz -TimeoutSec 2).StatusCode -eq 200 } catch {} }
+          "Server erreichbar: $ok nach $i s"
+          if(-not $ok){ exit 1 }
+      - name: Playwright installieren
+        shell: pwsh
+        run: |
+          cd test
+          npm i --silent --no-audit --no-fund playwright@1.49.1 | Out-Null
+          npx playwright install chromium | Out-Null
+      - name: Dauertest (max. 170 Minuten)
+        shell: pwsh
+        env:
+          PUSH_URL: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+        run: |
+          cd test
+          node dauertest.js ..\ergebnis 170 ..\Dart-Turnier

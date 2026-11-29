@@ -419,7 +419,7 @@ function specGroups(t){const gs=t.groups,sel=Math.min(S.sg||0,gs.length-1),g=gs[
 function specView(t){
  if(!S.ready)return `<div class='card mut'>Verbinde …</div>`;
  if(!t)return `<div class='card mut'>Noch kein Turnier angelegt.</div>`;
- if(drawing(t))return drawView(t);
+ if(drawing(t))return `<div class='card' style='text-align:center;padding:28px 16px'><b style='font-size:20px'>Die Auslosung läuft gerade</b><div class='mut' style='margin-top:6px'>Live zu sehen auf dem Beamer. Die Gruppen erscheinen hier, sobald die Auslosung fertig ist.</div></div>`;
  let h=(t.test?`<div class='card err' style='text-align:center'><b>TESTTURNIER</b> · Zufallsergebnisse</div>`:'')+`<div class='card'><b>Live auf den Boards</b>${liveList(t,1)}</div>`;
  h+=queueCard(t,'Nächste Spiele');
  if(t.rounds)h+=koView(t,1);
@@ -932,7 +932,7 @@ function makeRemote(){
     if(r.status===200){tag=r.headers.get('etag')||'';const d=await r.json();cols.cfg=d.cfg||{};cols.res=d.res||{};cols.live=d.live||{};cols.dev=d.dev||{};ready=true;fireAll()}
     if(r.status===200||r.status===304){last=Date.now();NET.conn=true}else NET.conn=false}
    catch(e){NET.conn=false}
-   syncUpdate();await sleep((S.tour&&S.tour.draw&&!S.tour.drawDone)?1000:(window.POLL||3000))}}
+   syncUpdate();await sleep(window.POLL||5000)}}
  function connect(){
   try{if(es)es.close()}catch(e){}
   last=Date.now();

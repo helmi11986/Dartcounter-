@@ -173,7 +173,7 @@ function index() {
     const f = path.join(ROOT, 'public', 'index.html'), m = fs.statSync(f).mtimeMs;
     if (!INDEX || m !== idxM) {
       idxM = m; INDEX = fs.readFileSync(f); INDEXGZ = zlib.gzipSync(INDEX, { level: 9 });
-      INDEXP = Buffer.from(INDEX.toString('utf8').replace('<head>', '<head><script>window.POLL=3000</script>'));   // Online-Variante: Zuschauer fragen regelmaessig ab
+      INDEXP = Buffer.from(INDEX.toString('utf8').replace('<head>', '<head><script>window.POLL=5000</script>'));   // Online-Variante: Zuschauer fragen regelmaessig ab
       INDEXPGZ = zlib.gzipSync(INDEXP, { level: 9 });
     }
   }

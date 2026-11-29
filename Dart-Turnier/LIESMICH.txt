@@ -67,8 +67,13 @@ ONLINE-LIVESTAND (optional, fuer Zuschauer im Mobilnetz)
   3. Der Server startet den Tunnel selbst. In der Turnierleitung unter "Zuschauer"
      erscheint dann der Online-QR-Code. Die Zuschauer-Karte im Board-Zettel-Druck
      nimmt ihn automatisch. Erst drucken, wenn der Tunnel steht (ca. 10 Sekunden).
-  - Die Online-Adresse (xxxx.trycloudflare.com) aendert sich bei jedem Serverstart.
-    QR-Codes also pro Turnierstart neu zeigen oder drucken.
+  - Die Online-Adresse (xxxx.trycloudflare.com) bleibt gleich, auch wenn der Server
+    abstuerzt und neu startet (der Tunnel laeuft unabhaengig weiter). Neu ist sie nur
+    nach einem Neustart des PCs. QR-Codes also pro Turniertag neu zeigen oder drucken,
+    und erst drucken, wenn der Tunnel steht.
+  - Der Tunnel laeuft nach dem Schliessen von start.bat weiter, bis der PC neu startet
+    oder abgemeldet wird (er zeigt dann nur "nicht erreichbar"). Beim naechsten Start
+    wird er weiterbenutzt.
   - Der kostenlose Schnelltunnel kommt ohne Konto aus, Cloudflare garantiert dafuer
     aber keine Verfuegbarkeit. Faellt er aus, versucht der Server es automatisch neu,
     und der Livestand im WLAN laeuft ungestoert weiter.
@@ -534,3 +539,12 @@ NEU: Ergebnisse korrigieren, Nachmelden, Spieler-Auskunft
 - Boards im K.-o.: Leitung > Werkzeuge > "Boards im K.-o.-System" (Haekchen pro Board,
   jederzeit aenderbar). Tablets auf abgehakten Boards zeigen im K.-o. "Pause fuer Board X",
   der Beamer zeigt dort "Pause".
+
+
+NEU: Weniger Last durch Zuschauer-Handys
+- Zuschauer ueber das Internet (Online-Livestand) fragen alle 5 Sekunden nach dem Stand.
+- Die Auslosung laeuft nur auf dem Beamer/TV. Auf den Handys steht waehrenddessen
+  "Die Auslosung laeuft gerade", danach erscheinen die Gruppen von selbst.
+- Tipp bei vielen Zuschauern (60+): Zuschauer NICHT ins WLAN der Tablets lassen,
+  sondern ueber mobile Daten bzw. ein anderes WLAN und die Online-Adresse schauen
+  lassen. Am besten bekommen die Tablets einen eigenen Router nur fuer das Turnier.
