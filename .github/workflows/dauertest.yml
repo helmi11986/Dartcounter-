@@ -21,7 +21,8 @@ jobs:
           cp ../nb/cloudflared.exe Dart-Turnier/
       - name: Feste Test-PINs
         shell: pwsh
-        run: '{"port":8080,"adminPin":"111111","boardPin":"222222","publicPort":8081,"tunnel":true,"publicUrl":""}' | Set-Content -Encoding ascii Dart-Turnier\config.json
+        run: |
+          '{"port":8080,"adminPin":"111111","boardPin":"222222","publicPort":8081,"tunnel":true,"publicUrl":""}' | Set-Content -Encoding ascii Dart-Turnier\config.json
       - name: start.bat starten
         shell: pwsh
         run: |
