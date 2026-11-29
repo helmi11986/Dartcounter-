@@ -24,8 +24,19 @@ jobs:
           cp "node-$V-win-x64/LICENSE" /tmp/out/LICENSE.txt
           echo "$V" > /tmp/out/VERSION.txt
           sha256sum /tmp/out/node.exe > /tmp/out/node.exe.sha256
+      - name: cloudflared fuer Windows laden (offizielles Release von Cloudflare)
+        run: |
+          set -e
+          cd /tmp/out
+          CV=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/cloudflare/cloudflared/releases/latest | sed 's#.*/tag/##')
+          echo "cloudflared $CV"
+          curl -fsSL -o cloudflared.exe "https://github.com/cloudflare/cloudflared/releases/download/$CV/cloudflared-windows-amd64.exe"
+          curl -fsSL -o LICENSE-cloudflared.txt https://raw.githubusercontent.com/cloudflare/cloudflared/master/LICENSE
+          echo "$CV" > VERSION-cloudflared.txt
+          sha256sum cloudflared.exe > cloudflared.exe.sha256
+          file cloudflared.exe | grep -q "PE32+" 
       - name: In Zweig node-build ablegen
         run: |
           cd /tmp/out && git init -q -b node-build && git config user.name "github-actions" && git config user.email "actions@github.com"
-          git add . && git commit -q -m "Node.js $(cat VERSION.txt) fuer Windows (offiziell von nodejs.org, SHA256 geprueft)"
+          git add . && git commit -q -m "Node.js $(cat VERSION.txt) und cloudflared $(cat VERSION-cloudflared.txt) fuer Windows"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" node-build
