@@ -1,0 +1,31 @@
+name: Node.js fuer Windows holen
+on:
+  push:
+    paths:
+      - '.github/workflows/node.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Aktuelle LTS-Version von nodejs.org laden und pruefen
+        run: |
+          set -e
+          V=$(curl -fsSL https://nodejs.org/dist/index.json | python3 -c "import json,sys;print(next(x['version'] for x in json.load(sys.stdin) if x['lts']))")
+          echo "Version: $V"
+          mkdir -p /tmp/out /tmp/dl && cd /tmp/dl
+          curl -fsSLO "https://nodejs.org/dist/$V/node-$V-win-x64.zip"
+          curl -fsSLO "https://nodejs.org/dist/$V/SHASUMS256.txt"
+          grep " node-$V-win-x64.zip\$" SHASUMS256.txt | sha256sum -c -
+          unzip -q "node-$V-win-x64.zip"
+          cp "node-$V-win-x64/node.exe" /tmp/out/node.exe
+          cp "node-$V-win-x64/LICENSE" /tmp/out/LICENSE.txt
+          echo "$V" > /tmp/out/VERSION.txt
+          sha256sum /tmp/out/node.exe > /tmp/out/node.exe.sha256
+      - name: In Zweig node-build ablegen
+        run: |
+          cd /tmp/out && git init -q -b node-build && git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add . && git commit -q -m "Node.js $(cat VERSION.txt) fuer Windows (offiziell von nodejs.org, SHA256 geprueft)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" node-build
