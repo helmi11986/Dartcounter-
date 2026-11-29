@@ -1,0 +1,536 @@
+DART-TURNIER-SERVER  (Windows)
+================================
+
+WAS DAS IST
+  Ein kleiner Server fuer deinen Windows-PC. Er verwaltet das Turnier, die Tablets
+  (Boards 1 bis 8) und den Livestand fuer Zuschauer. Alles laeuft im eigenen WLAN,
+  ohne Internet und ohne Claude-Konto.
+
+SO EINFACH GEHT'S (ein Klick)
+  1. Die Zip-Datei komplett entpacken, z. B. nach C:\Dart-Turnier
+     (nicht direkt aus der Zip heraus starten).
+  2. PC ins Vereins-WLAN (am besten per LAN-Kabel am Router), Beamer anschliessen.
+  3. "start.bat" doppelklicken. Das schwarze Fenster offen lassen (das ist der Server).
+     Dann passiert alles von selbst:
+     - Beim allerersten Start fragt Windows einmal nach Administrator-Rechten
+       (Firewall-Freigabe fuer die Tablets) - mit "Ja" bestaetigen.
+     - Die Turnierleitung oeffnet sich im Browser, die PIN ist schon eingetragen.
+     - Ist ein Beamer/zweiter Bildschirm angeschlossen, oeffnet sich dort die
+       Beamer-Ansicht im Vollbild (mit Gong). Beenden: auf dem Beamer Alt+F4.
+       Spaeter wieder oeffnen: Leitung > Werkzeuge > "Beamer-Ansicht oeffnen".
+     - Der Online-Livestand fuer Handys (Internet) startet mit, sofern der PC
+       Internet hat. Die Adresse steht in der Leitung.
+  Alles Noetige ist dabei: Node.js (Ordner "node") und cloudflared (Online-Livestand).
+  Nichts installieren. Beim ersten Doppelklick zeigt Windows evtl. "Der Computer wurde
+  durch Windows geschuetzt": "Weitere Informationen" > "Trotzdem ausfuehren".
+  Leitung spaeter wieder oeffnen: im Browser localhost:8080/admin eintippen.
+
+TURNIER STARTEN
+  1. Turnier anlegen: Namen eintragen, Modus waehlen, Anzahl Boards einstellen.
+  2. Tablets verbinden: In der Turnierleitung bei "Boards und Tablets" auf "QR"
+     tippen, oder "Board-Zettel drucken". Jedes Tablet scannt den QR-Code seines
+     Boards mit der Kamera. Damit ist das Tablet fest diesem Board zugeordnet.
+  3. Zuschauer: Der Zuschauer-QR-Code (auch auf dem Board-Zettel) fuehrt zur
+     Livestand-Ansicht. Kein Konto, keine PIN noetig, nur dasselbe WLAN.
+
+SO LAEUFT EIN TURNIER
+  - Jede Gruppe spielt nur auf einem Board. Die Zuordnung (A-Board 1, B-Board 2 ...)
+    ist automatisch und in der Gruppenansicht aenderbar, solange dort noch nichts
+    gespielt wurde.
+  - Auf dem Tablet: "Naechstes Match" tippen, ausbullen, Spieler waehlen, spielen.
+    Das Ergebnis geht automatisch an die Turnierleitung und den Livestand.
+  - Nach den Gruppenspielen startet die Turnierleitung die K.-o.-Phase und legt fest,
+    wie viele pro Gruppe weiterkommen. K.-o.-Spiele kann jedes Tablet spielen.
+  - Faellt ein Tablet aus: Turnierleitung kann Ergebnisse von Hand eintragen (Stift-Symbol).
+    Ein Ersatz-Tablet oeffnet einfach denselben Board-QR-Code und macht an der
+    Stelle weiter (laufende Spiele bleiben gespeichert).
+
+WENN ETWAS HAKT
+  - Tablet zeigt "Keine Verbindung": Eingaben werden gespeichert und automatisch
+    nachgesendet, sobald das WLAN wieder da ist. Nichts geht verloren.
+  - Tablets erreichen den PC nicht: Im Router "Client-Isolation" / "AP-Isolation"
+    ausschalten (steht oft bei Gastnetz). Firewall-Freigabe pruefen.
+  - Die Adresse des PCs kann sich nach einem Neustart aendern. Dann in der
+    Turnierleitung neu scannen oder im Router eine feste IP fuer den PC vergeben.
+  - Tablets sollen nicht einschlafen: Automatische Sperre in den Tablet-Einstellungen
+    ausschalten, Display auf "immer an" bzw. ans Netzteil.
+  - PC soll nicht in den Ruhezustand: Energieoptionen - Energie sparen aus.
+  - Mehrere Netzwerkkarten? In der Turnierleitung oben die richtige Adresse waehlen.
+
+ONLINE-LIVESTAND (optional, fuer Zuschauer im Mobilnetz)
+  Der Livestand kann zusaetzlich ueber das Internet erreichbar sein. Tablets und
+  Turnierleitung bleiben im WLAN, nur die Zuschauer-Seite geht nach draussen
+  (nur lesen, ohne PINs, Verwaltung und Tablets sind von aussen nicht erreichbar).
+  1. Der PC braucht am Spielort Internet.
+  2. cloudflared.exe ist schon im Ordner dabei. (Nur zum Aktualisieren:
+     "cloudflared-installieren.bat" laedt die neueste Version von Cloudflare.)
+  3. Der Server startet den Tunnel selbst. In der Turnierleitung unter "Zuschauer"
+     erscheint dann der Online-QR-Code. Die Zuschauer-Karte im Board-Zettel-Druck
+     nimmt ihn automatisch. Erst drucken, wenn der Tunnel steht (ca. 10 Sekunden).
+  - Die Online-Adresse (xxxx.trycloudflare.com) aendert sich bei jedem Serverstart.
+    QR-Codes also pro Turnierstart neu zeigen oder drucken.
+  - Der kostenlose Schnelltunnel kommt ohne Konto aus, Cloudflare garantiert dafuer
+    aber keine Verfuegbarkeit. Faellt er aus, versucht der Server es automatisch neu,
+    und der Livestand im WLAN laeuft ungestoert weiter.
+  - Feste Adresse: Cloudflare-Konto mit eigenem Tunnel einrichten, der auf
+    http://localhost:8081 zeigt. In config.json "publicUrl" auf die feste Adresse
+    setzen und "tunnel": false. Mit anderen Tunnel-Programmen geht es genauso.
+  - Online-Zuschauer fragen den Stand alle 3 Sekunden ab, WLAN-Zuschauer bekommen
+    ihn sofort.
+
+FREIE BOARDS HELFEN AUS
+  Sind alle Spiele der Gruppe eines Boards fertig (oder hat ein Board keine eigene Gruppe),
+  kann dieses Tablet ueber "Naechstes Match" offene Partien anderer Gruppen uebernehmen.
+  Es nimmt zuerst die Gruppe mit den meisten offenen Partien. Spieler, die schon auf einem
+  anderen Board spielen, werden uebersprungen. Solange die eigene Gruppe noch laeuft, bleibt
+  das Board fest bei seiner Gruppe.
+  Abschalten: Turnierleitung -> Boards und Tablets -> Haken "Freie Boards helfen aus" entfernen.
+
+K.-O.-SYSTEM AUF WENIGER BOARDS
+  Turnierleitung -> Boards und Tablets -> "Boards im K.-o.-System": die gewuenschten
+  Boards einzeln ankreuzen (z. B. nur 3 und 7). Mindestens ein Board bleibt immer an.
+  Nur diese Boards spielen K.-o.-Partien, die anderen Tablets bekommen einen Hinweis.
+  Der Wert laesst sich jederzeit aendern, auch waehrend das K.-o. laeuft.
+
+K.-O.-RUNDEN UND BEZEICHNUNGEN
+  Die Zahl der Weiterkommenden (Weiter pro Gruppe x Gruppen) bestimmt, womit das K.-o. beginnt:
+  bis 4 Halbfinale, bis 8 Viertelfinale, bis 16 Achtelfinale, bis 32 Sechzehntelfinale,
+  bis 64 Zweiunddreissigstelfinale. Ist die Zahl keine Zweierpotenz, gibt es Freilose.
+  Die Startrunde steht in der Turnierleitung unter "Gesamt im K.-o.".
+
+SPIELER DISQUALIFIZIEREN
+  Turnierleitung -> Karte "Spieler disqualifizieren": Spieler waehlen, "Disqualifizieren",
+  dann bestaetigen. In den Gruppen werden ALLE Partien des Spielers gestrichen, auch die schon
+  gespielten ("gestrichen"). Die Tabellen der anderen rechnen ohne ihn und ohne diese Partien.
+  Der Spieler steht durchgestrichen mit (DQ) ganz unten und kommt nicht weiter.
+  Im laufenden K.-o. gewinnt der Gegner kampflos und kommt automatisch eine Runde weiter.
+  Spielt der Spieler gerade auf einem Board, erst das Spiel dort beenden oder abbrechen.
+  "Zurücknehmen" macht alles rueckgaengig (die gestrichenen Partien zaehlen wieder).
+  Hinweis: Ist das K.-o. schon gestartet, bleibt der Spielplan gleich. Fuer neue Weiterkommende
+  das K.-o. zuruecksetzen.
+
+QR-CODE IMMER SICHTBAR
+  Beamer: Ein kleiner QR-Code "Live aufs Handy" steht dauerhaft rechts neben den Board-Kacheln
+  (auf der QR-Seite der Rotation steht er gross). Er wechselt automatisch, wenn sich die
+  Tunnel-Adresse aendert.
+  Zuschauer-Seite am Handy: ganz unten steht "Livestand weitergeben" mit einem QR-Code der
+  Adresse, ueber die die Seite gerade geoeffnet ist.
+
+BEAMER: SEITENWECHSEL-TEMPO
+  Standard: alle 12 Sekunden. Einstellen mit den Tasten + und - (je 1 Sekunde) oder Pfeil hoch/runter
+  (je 5 Sekunden); der Wert steht oben im Beamer-Kopf ("Tempo: 12 s") und wird im Browser gemerkt.
+  Feste Vorgabe per Adresse: /beamer?s=20 (20 Sekunden). Erlaubt sind 3 bis 300 Sekunden.
+
+BEAMER-ANSICHT (grosser Livestand fuer Laptop und Beamer)
+  - Auf dem Laptop (im selben WLAN wie der Server-PC) im Browser die Adresse
+    http://<PC-Adresse>:8080/beamer oeffnen. Auf dem Server-PC selbst geht auch
+    http://localhost:8080/beamer. In der Turnierleitung gibt es dafuer den Knopf
+    "Beamer-Ansicht oeffnen".
+  - Taste F = Vollbild, Leertaste oder Klick = naechste Seite, Pfeil links/rechts =
+    blaettern, P = automatisches Blättern anhalten.
+  - Oben stehen immer die Boards live mit Restpunkten. Darunter wechselt alle
+    12 Sekunden die Seite: Gruppentabellen (Weiterkommende gruen) und K.-o.-Runden.
+  - Waehrend der Live-Auslosung zeigt die Beamer-Ansicht den gezogenen Namen riesig
+    und fuellt die Gruppen.
+  - QR-Code fuer die Zuschauer: Die Beamer-Ansicht zeigt im Wechsel eine Seite mit
+    grossem QR-Code (und bei der Auslosung unten einen). Zuschauer scannen ihn mit dem
+    Handy und sehen den Turnierverlauf live, ohne Konto. Laeuft der Online-Tunnel
+    (siehe unten), geht das auch im Mobilnetz, sonst nur im Turnier-WLAN.
+  - Die Ansicht passt sich der Bildschirmgroesse an (Beamer, Fernseher, Laptop).
+
+LIVE-AUSLOSUNG DER GRUPPEN (optional)
+  - Beim Anlegen des Turniers (Modus "Gruppenphase + K.-o.") das Haekchen
+    "Live-Auslosung" setzen.
+  - Danach zeigt die Turnierleitung statt der Gruppen den Knopf "Naechsten Spieler
+    ziehen". Jede Ziehung erscheint sofort auf der Livestand-Seite der Zuschauer:
+    gezogener Name gross, dazu die Gruppe, und die Gruppen fuellen sich nach und nach.
+    Am besten die Livestand-Seite (/live) auf einem Beamer oder grossen Bildschirm
+    zeigen.
+  - Auto-Ziehung: Mit "Auto-Ziehung starten" zieht die Turnierleitung selbststaendig
+    im gewaehlten Tempo (jede Sekunde bis alle 30 Sekunden). Mit "pausieren" haelt sie
+    an. Die Turnierleitungs-Seite muss dafuer offen bleiben. Online-Zuschauer fragen
+    waehrend der Auslosung jede Sekunde ab, ab 2 Sekunden Tempo sehen sie jede Ziehung.
+  - "Letzte Ziehung zurueck" nimmt die letzte Ziehung zurueck, "Alle aufdecken"
+    zieht den Rest auf einmal. Wenn alle gezogen sind, gibt "Auslosung abschliessen"
+    die Gruppenphase frei. Vorher kann kein Tablet ein Spiel starten.
+  - Hinweis: Die Reihenfolge wird beim Anlegen zufaellig festgelegt und dann nur
+    aufgedeckt. Technisch Versierte koennten sie in den Daten vorab nachlesen.
+  - Neu: Die Gruppenverteilung nutzt jetzt auch ohne Live-Auslosung ein sauberes
+    Zufallsverfahren.
+
+SICHERUNG UND DATEN
+  - Der Turnierstand wird laufend in data\state.json gespeichert und alle 5 Minuten
+    zusaetzlich in data\backups\ gesichert. Nach einem Absturz oder Neustart ist
+    alles wieder da.
+  - Server beenden: Fenster schliessen (Strg+C). Neuer Start: start.bat.
+
+PINS AENDERN
+  In config.json (wird beim ersten Start erzeugt): "adminPin", "boardPin" und "port" (zusaetzlich "publicPort", "tunnel", "publicUrl" fuer den Online-Livestand).
+  Danach den Server neu starten. Die QR-Codes enthalten die Tablet-PIN, also nicht
+  oeffentlich zeigen. Der Zuschauer-QR-Code ist harmlos (nur Lesen).
+
+TECHNIK
+  Keine weiteren Programme noetig (nur Node.js ab Version 16). Getestet mit
+  150 gleichzeitigen Zuschauern und 8 Boards.
+
+
+NEU: Legs pro K.-o.-Runde
+-------------------------
+In der K.-o.-Ansicht der Turnierleitung steht die Karte "Legs zum Sieg pro Runde".
+Dort kann jede Runde (z. B. Achtelfinale 2, Halbfinale 3, Finale 5) eigene Legs
+bekommen. Gilt fuer noch nicht gestartete Partien und fuer kampflose Siege.
+
+NEU: Spielplan und Ergebnisse drucken
+-------------------------------------
+Turnierleitung > Karte "Drucken und Test" > "Spielplan und Ergebnisse drucken".
+Enthaelt alle Gruppentabellen, Partien, K.-o.-Runden, Sieger und Bestenliste.
+Auch als Papier-Sicherung gedacht.
+
+NEU: Siegerehrung auf dem Beamer
+--------------------------------
+Sobald das Finale entschieden ist, zeigt der Beamer als erste Seite Sieger,
+2. Platz und 3. Platz (die beiden Halbfinal-Verlierer).
+
+NEU: Spieler umbenennen
+-----------------------
+Turnierleitung > Karte "Spieler umbenennen". Ergebnisse bleiben erhalten.
+Laufende Partien zeigen den alten Namen bis zum naechsten Start.
+
+NEU: Statistiken / Bestenliste
+------------------------------
+Die Tablets erfassen 180er, hoechstes Finish und Match-Durchschnitt (3 Darts).
+Bestenliste (Top 5) auf Beamer, Zuschauer-Seite und im Ausdruck. Von Hand
+eingetragene oder korrigierte Ergebnisse haben keine Statistik.
+
+NEU: Testmodus
+--------------
+Beim Anlegen "Testturnier" ankreuzen: Beispielnamen werden eingesetzt, und in der
+Karte "Drucken und Test" gibt es Knoepfe, die Gruppenspiele bzw. die naechste
+K.-o.-Runde mit Zufallsergebnissen fuellen. Ein Testturnier ist mit TESTTURNIER
+gekennzeichnet. Zum echten Start: Turnier verwerfen und neu anlegen.
+
+
+NEU: Paarungen im K.-o.-System
+------------------------------
+Setzung: Die Weiterkommenden werden nach Gruppenplatz, dann Siegen und Leg-Differenz
+gesetzt (alle Gruppenersten oben, der beste gegen den schwaechsten). Spieler
+derselben Gruppe treffen in Runde 1 nicht aufeinander, wenn es sich vermeiden laesst.
+Karte "Paarungen der 1. Runde aendern" (K.-o.-Ansicht): zwei Spieler waehlen und
+Plaetze tauschen - nur solange noch kein K.-o.-Spiel laeuft oder gespielt wurde.
+Das Haekchen "Spieler derselben Gruppe duerfen aufeinandertreffen" gilt beim
+naechsten Start der K.-o.-Phase.
+
+
+NEU: Kreuz-Setzung im K.-o.
+---------------------------
+Bei gerader Gruppenzahl und passender Teilnehmerzahl (Gruppen x Weiterkommende
+ist eine Zweierpotenz, z. B. 8 Gruppen x 4 = 32) gibt es in der Gruppenansicht
+vor dem K.-o.-Start die Auswahl "Setzung im K.-o.":
+ - Kreuz (Standard): Gruppe A Platz 1 gegen B Platz 4, B 1 gegen A 4, A 2 gegen B 3,
+   B 2 gegen A 3, ebenso C/D, E/F, G/H.
+ - Standard: Beste gegen Schwaechste.
+Einzelne Paarungen koennen danach weiter mit "Paarungen der 1. Runde aendern"
+getauscht werden.
+
+Hinweis zur Kreuz-Setzung: Die Karte "Paarungen der 1. Runde aendern" zeigt, in
+welcher Runde Gruppenmitglieder fruehestens aufeinandertreffen (bei 8 Gruppen x 4
+Weiterkommende: Halbfinale, bei 4 x 4 und 4 x 2: Viertelfinale bzw. Halbfinale).
+
+Kreuz-Setzung verteilt: Die Spiele der 1. Runde werden so im Baum verteilt, dass
+Gruppenerste (und Zweite) gleichmaessig auf beide Baumhaelften und alle Viertel
+kommen und Gruppenmitglieder moeglichst spaet aufeinandertreffen. Die Reihenfolge
+wird beim K.-o.-Start gemischt; unerwuenschte Paarungen per Tausch-Karte aendern.
+
+
+NEU: Sicherung herunterladen / einspielen
+-----------------------------------------
+Turnierleitung > Karte "Sicherung": "Sicherung herunterladen" speichert den ganzen
+Stand (Turnier und Ergebnisse) als Datei, z. B. auf einen USB-Stick. "Sicherung
+einspielen" laedt eine solche Datei zurueck und ersetzt den aktuellen Stand. Der
+Server sichert zusaetzlich weiter alle 5 Minuten selbst (Ordner data/backups).
+
+NEU: Warteschlange
+------------------
+Karte "Warteschlange" (Turnierleitung, Zuschauer-Seite, Beamer-Seite "Naechste
+Spiele"): die naechsten Partien in Spielreihenfolge mit geschaetzter Wartezeit.
+Die Zeit ergibt sich aus der bisherigen Dauer der Partien (anfangs 10 Minuten).
+
+NEU: Spieler pausiert / verspaetet
+----------------------------------
+Karte "Spieler pausiert / verspaetet": Der Spieler wird markiert, seine Partien
+werden uebersprungen ("Naechstes Match" waehlt eine andere), auf den Tablets steht
+"wartet auf ...". Mit "Ist da" ist er wieder normal dabei.
+
+Warteschlange mit Boards: Jede Partie zeigt ihr Board. Gruppenspiele: das Board der
+Gruppe. K.-o. und Jeder-gegen-jeden: das naechste freie Board (bei K.-o. nur aus
+den gewaehlten K.-o.-Boards). Es ist eine Vorschau, auf dem Tablet zaehlt, wer zuerst
+"Naechstes Match" drueckt.
+
+
+NEU: Turnierleitung am PC (Leitstand)
+-------------------------------------
+Die Turnierleitung hat drei Reiter:
+ - Live: links "Alle Boards" (Stand, Legs, Spieldauer, ab 25 Min orange hervorgehoben,
+   freie Boards zeigen die naechste Partie) und die Warteschlange; rechts Gruppen bzw.
+   K.-o.-Baum. Auf breiten Fenstern (ab ca. 1000 px) nebeneinander, auf schmalen
+   Fenstern untereinander.
+ - Spieler: pausieren, disqualifizieren, umbenennen.
+ - Werkzeuge: Boards/QR-Codes/Einstellungen, Drucken und Test, Sicherung, Turnier verwerfen.
+Tablets und Handys sind davon nicht betroffen.
+
+
+NEU: Live-Wurfverlauf
+---------------------
+Auf der Zuschauer-Seite, im Board-Bereich der Tablets und auf dem Beamer stehen pro
+Board die letzten Aufnahmen (Punkte je 3 Darts, "Bust" bei Ueberwerfen) und der
+Durchschnitt des Spielers. Verbrauch: pro Board nur wenige Zahlen mehr; der Stand fuer
+Zuschauer bleibt bei ca. 2,3 KB (komprimiert) auch mit 8 laufenden Boards.
+
+
+NEU: Livestand auf dem Handy (Gruppen, Ergebnisse, Suche)
+---------------------------------------------------------
+ - Reiter A bis H waehlen die Gruppe (Haken = Gruppe fertig). Gezeigt werden die
+   Tabelle und alle Partien der Gruppe mit Ergebnis, "offen" oder "Board X live".
+ - Suchfeld "Spieler suchen": zeigt Gruppe, Platz, alle Gruppenspiele und K.-o.-Spiele
+   des Spielers.
+ - "Live auf den Boards" zeigt nur laufende Spiele; freie Boards stehen in einer Zeile.
+Der Datenverbrauch aendert sich nicht (die Ergebnisse sind im Livestand schon enthalten).
+
+
+NEU: Regeln und Anzeige (Turnierleitung > Werkzeuge > "Regeln und Anzeige")
+---------------------------------------------------------------------------
+ - Turniername: erscheint auf Beamer, Live-Seite und Ausdruck (auch beim Anlegen einstellbar).
+ - Legs Gruppenphase und Legs K.-o. (Standard) getrennt; pro K.-o.-Runde weiter einzeln
+   einstellbar. Beim Anlegen gibt es "Legs im K.-o. (Standard)".
+ - Wer faengt an: "Ausbullen am Tablet" (Spieler waehlen) oder "Zufall automatisch".
+ - Naechstes Leg: abwechselnd oder "Gewinner beginnt".
+ - Gleichstand in der Gruppe: Siege, dann Leg-Differenz - oder Siege, dann direkter
+   Vergleich (Spieler mit gleich vielen Siegen), dann Leg-Differenz.
+ - Beamer-Design: automatisch, hell oder dunkel.
+ - Ergebnis sperren: Nach Spielende ist "Letzten Wurf rueckgaengig" am Tablet gesperrt;
+   Korrekturen macht die Turnierleitung ueber den Stift in der Spielliste.
+ - PIN aendern: Turnierleitungs- und Board-PIN (4-12 Zeichen). Tablets muessen eine neue
+   Board-PIN einmal neu eingeben bzw. den neuen QR-Code scannen. Die PINs stehen danach
+   in config.json.
+Am Tablet: Schriftgroesse mit A- und A+ (im Board-Bereich und waehrend des Spiels),
+gilt nur fuer dieses Tablet.
+
+
+NEU: Tablet im Querformat
+-------------------------
+Waehrend eines Spiels zeigt das Tablet im Querformat (ab ca. 820 px Breite) links die
+beiden Spieler mit sehr grossen Restpunkten und rechts den Zahlenblock mit groesseren
+Tasten (Aufnahme- und Einzelwurf-Eingabe). Im Hochformat bleibt alles wie bisher.
+Die Schriftgroesse A-/A+ wirkt zusaetzlich.
+
+
+NEU: Ausfallsicherheit
+----------------------
+ - Verbindungsanzeige am Tablet: Immer sichtbar "verbunden" (gruen, klein). Bei Verbindungs-
+   verlust ein grosses rotes Banner "KEINE VERBINDUNG"; Eingaben werden gespeichert und
+   nachgesendet, Weiterspielen ist moeglich.
+ - Spiel uebernehmen (Tablet-Ausfall): Am Ersatztablet im Board-Bereich "Spiel von anderem
+   Board uebernehmen ..." > "Uebernehmen". Das Spiel laeuft dort mit dem letzten Stand weiter
+   (die letzte unvollstaendige Aufnahme geht verloren). Das alte Tablet wird beim naechsten
+   Wurf automatisch freigegeben und kann das Spiel nicht mehr doppelt fuehren.
+ - Turnierleitung > Live > "Alle Boards": Ein Board mit laufendem Spiel, dessen Tablet
+   getrennt ist, wird rot markiert ("Tablet getrennt!"); ohne Eingabe seit 4 Minuten
+   orange ("seit X Min keine Eingabe"). Mit "Board freigeben" wird das Spiel abgebrochen
+   und kann neu gestartet werden.
+
+
+NEU: Spiel um Platz 3 (optional)
+--------------------------------
+ - Turnierleitung > Werkzeuge > "Regeln und Anzeige": Haken "Spiel um Platz 3". Gilt fuer
+   Turniere mit KO-Phase. Die beiden Halbfinal-Verlierer spielen automatisch gegeneinander,
+   mit denselben Legs wie das Finale.
+ - Das Spiel erscheint in der KO-Ansicht, in der Warteschlange, auf dem Beamer, im
+   Turnierplan und kann an einem Board gespielt werden.
+ - Das Siegerpodest erscheint erst, wenn Finale UND Platz-3-Spiel fertig sind. Ohne Haken
+   zaehlen wie bisher beide Halbfinal-Verlierer als Dritte.
+
+NEU: Selbsttest der Tablets
+---------------------------
+ - Turnierleitung > Werkzeuge > "Selbsttest der Tablets": je Board verbunden/getrennt,
+   Akkustand (und ob es laedt), Chrome-/WebView-Version. Warnungen bei Akku unter 30 % ohne
+   Laden, Browser unter Version 80, keiner Meldung seit ueber 2,5 Minuten, Uhr falsch.
+ - Die Tablets melden sich jede Minute, solange die Board-Seite offen ist. Nicht jedes
+   Tablet kann den Akkustand melden (dann "Akku ?").
+ - Tipp: Eine Stunde vor Turnierbeginn einmal ansehen.
+
+NEU: Archiv
+-----------
+ - Turnierleitung > Werkzeuge > "Archiv": "Aktuelles Turnier archivieren" speichert Turnier
+   und Ergebnisse als Datei im Ordner data\archiv.
+ - Beim "Turnier verwerfen" wird ein Turnier mit Ergebnissen automatisch archiviert.
+ - "Ansehen" zeigt den Turnierplan mit allen Ergebnissen, "Laden" spielt das Turnier wieder
+   als aktuellen Stand ein (ersetzt das laufende Turnier).
+
+
+NEU: Karte "Naechstes Spiel" am Tablet
+--------------------------------------
+ - Auf der Board-Seite steht oben eine grosse Karte mit der naechsten Paarung (Gruppe oder
+   KO-Runde) und dem Button "Spiel starten". Ein Tipp fuehrt zum Ausbullen.
+ - Gleiche Regeln wie "Naechstes Match": freie Spieler, eigene Gruppe zuerst, fertige Boards
+   helfen bei anderen Gruppen aus (Haken "Freie Boards helfen aus").
+ - Die Tablet-Apps muessen dafuer nicht neu installiert werden.
+
+NEU: App - Einrichtung per QR-Code
+----------------------------------
+ - In den App-Einstellungen (5x oben rechts tippen) "QR-Code scannen" und den QR-Code des
+   Boards aus Turnierleitung > Live > Boards und Tablets scannen: Adresse, Board und PIN
+   werden uebernommen. Dafuer die neue APK installieren (Zweig apk-build).
+
+
+NEU: Groessere Anzeige im Spiel
+-------------------------------
+ - Name, Legs, Durchschnitt und "Letzter" sind groesser, die Legs fett. Der Spieler am
+   Wurf hat einen kraeftigen roten Rahmen und einen roten Hintergrund.
+ - Hochformat am Tablet: breitere Spalte, groessere Zahlen und Tasten.
+ - Mit A- und A+ kann die Schrift weiterhin angepasst werden.
+
+
+NEU: Logo fuer den Beamer
+-------------------------
+ - Turnierleitung > Werkzeuge > "Logo fuer den Beamer" > "Logo hochladen ...": ein Bild
+   waehlen (am besten PNG mit transparentem Hintergrund). Es wird automatisch verkleinert.
+ - Das Logo erscheint oben links in der Beamer-Ansicht (auch bei der Live-Auslosung) und
+   gross auf dem Siegerpodest.
+ - Es wird auf dem PC gespeichert (data\logo.png) und bei neuen Turnieren automatisch
+   uebernommen. "Logo entfernen" loescht es wieder.
+
+
+NEU: Grosse Live-Seite im Beamer ab dem Halbfinale
+--------------------------------------------------
+ - Laufen Halbfinale, Spiel um Platz 3 oder Finale, zeigt der Beamer als erste Seite die
+   laufenden Spiele GROSS: Namen, Restpunkte, Legs, Leg-Nummer und die letzten Aufnahmen.
+   Der Spieler am Wurf ist rot hinterlegt. Bei zwei gleichzeitigen Spielen stehen sie
+   untereinander.
+ - Die kleine Board-Leiste entfaellt auf dieser Seite. Beginnt ein solches Spiel,
+   springt der Beamer sofort auf diese Seite und BLEIBT dort, solange das Spiel laeuft.
+   Mit den Pfeiltasten blaettert man trotzdem weiter. Danach laeuft die Rotation wie gewohnt.
+
+
+NEU: Beamer-Ansicht verbessert
+- Gruppenseiten: groessere Schrift, mehr Gruppen pro Seite
+- Auslosung: passt jetzt auch bei 8 Gruppen / 50 Spielern auf den Bildschirm
+- Laufende KO-Spiele sind markiert
+- KO-Baum: die letzten vier Runden als Turnierbaum auf einer Seite
+- Board-Leiste kompakt ("Alle N Boards frei"), QR-Code darin
+- Die Tastenhinweis-Zeile blendet sich nach 10 Sekunden aus (Taste/Klick zeigt sie 6 Sekunden wieder)
+
+
+NEU: Beamer-Seite "Alle Boards"
+- Sobald irgendwo ein Spiel laeuft, gibt es eine Seite mit den Livestaenden ALLER Boards
+  (Restpunkte, Legs, wer dran ist, letzte Aufnahmen; freie Boards als "frei").
+- Die Groesse passt sich an die Boardanzahl an (2, 4, 6 oder 8 Boards).
+- Kopfzeile pro Board: "Leg 3 · Best of 5" (auch auf der grossen Live-Seite)
+- Bei Spielen aus der Halbfinal-Phase steht sie direkt hinter der grossen Live-Seite.
+
+
+NEU: Spieleraufruf, Prognose und mehr im Beamer
+- Spieleraufruf: Wird ein Board frei, blendet der Beamer 10 Sekunden gross
+  "Bitte ans Board" mit Board-Nummer und Paarung ein (bei vielen Boards 15 Sek.),
+  dazu ein kurzer Gong. Taste T schaltet den Gong an/aus.
+  In der Board-Leiste und auf der Seite "Alle Boards" steht der Aufruf weiter,
+  bis das Spiel am Tablet gestartet wird.
+  Das Tablet des aufgerufenen Boards bekommt genau dieses Spiel als "Naechstes Spiel".
+- "Alle Boards": jede Karte zeigt jetzt Gruppe bzw. Runde (z. B. "Board 1 · Gruppe A").
+- Warteschlange: Wartezeit wird jetzt pro Board berechnet (belegtes Board = "ca. 5 Min"; freies Board = "startbereit").
+- Prognose: In der Warteschlange (Leitung) und oben rechts im Beamer steht
+  "Gruppenphase fertig ca. ..." und "Turnierende ca. ...". Grundlage ist die
+  bisherige durchschnittliche Spieldauer (am Anfang werden 10 Minuten angenommen).
+- K.-o.-Seite: groessere Karten, und "als Naechstes · Board X" bei den Spielen,
+  die als Naechstes dran sind.
+- Grosse Live-Seite: unter den Spielern Average, 180er und High-Finish;
+  darunter die anderen Spiele (anderes Halbfinale, Finale, Platz 3) mit Stand.
+
+
+NEU: Handy-Ansicht (/live) uebersichtlicher
+- "Naechste Spiele" steht direkt unter "Live auf den Boards".
+- Laufende Spiele zeigen Gruppe bzw. Runde (z. B. "Legs 1:0 · Halbfinale").
+- Im K.-o. steht die aktuelle Runde oben, fertige Runden darunter; noch leere
+  Runden werden ausgeblendet. Die Gruppenphase ist dann zugeklappt (Knopf zum Aufklappen).
+- Am Ende: Sieger, 2. Platz und 3. Platz.
+- Spiele, die sofort starten koennen, zeigen "startbereit · Board X" statt "offen"
+  (auch in der Spielersuche und in der Leitung).
+
+
+NOTFALLPLAN: Der PC / Server stuerzt ab
+=======================================
+1. Ruhe bewahren - die Tablets spielen weiter. Oben erscheint rot
+   "KEINE VERBINDUNG ... (n offen)". Alle Eingaben bleiben auf dem Tablet
+   gespeichert, auch fertige Spiele. NICHT neu laden, NICHT die App schliessen.
+2. PC neu starten (falls noetig) und start.bat ausfuehren.
+3. Nach wenigen Sekunden verbinden sich Tablets, Beamer, Leitung und Handys
+   von selbst wieder. Die Tablets schicken alles Offene automatisch nach.
+4. In der Leitung kurz pruefen, ob die zuletzt gespielten Ergebnisse da sind.
+
+Was sicher ist (getestet mit hartem Abschalten des Servers):
+- Jedes Ergebnis wird auf die Festplatte geschrieben, BEVOR es bestaetigt wird.
+- Laufende Spiele auf den Tablets gehen nicht verloren.
+- Spiele, die waehrend des Ausfalls fertig werden, kommen nach dem Neustart an.
+- Tablet neu geladen, App geschlossen oder Tablet neu gestartet: Das laufende Spiel
+  kommt mit Stand zurueck (auch die letzte Aufnahme - das Tablet speichert jeden
+  Wurf sofort auch bei sich selbst).
+- Laedt ein Tablet neu, WAEHREND der Server weg ist, zeigt die App
+  "Server nicht erreichbar - neuer Versuch in 5 Sekunden" und verbindet sich von
+  selbst wieder. Das Spiel ist danach mit Stand wieder da.
+
+Falls die Speicherdatei beschaedigt ist (z. B. Stromausfall beim Schreiben):
+- Der Server nimmt automatisch die Ersatzkopie (state.json.bak) oder die
+  neueste automatische Sicherung (data\backups, alle 5 Minuten).
+- In der Leitung erscheint dann eine rote Karte "Turnierstand wurde
+  wiederhergestellt". Fehlende Ergebnisse bitte nachtragen.
+- Die beschaedigte Datei bleibt als state.json.defekt-... im data-Ordner liegen.
+
+Sicherung von Hand laden: Leitung > Werkzeuge > Sicherung >
+"Automatische Sicherung laden ..." (Liste der letzten Stunden) oder
+"Sicherung einspielen ..." (heruntergeladene Datei, z. B. vom USB-Stick).
+Dabei werden Turnier und Einstellungen ersetzt; spaeter eingetragene
+Ergebnisse bleiben erhalten.
+
+Tipp: Zwischendurch (z. B. nach der Gruppenphase) einmal
+"Sicherung herunterladen" auf einen USB-Stick - dann ist der Stand auch
+gerettet, wenn der PC komplett ausfaellt. Mit einem zweiten PC/Laptop:
+Dart-Turnier-Ordner kopieren, start.bat, Sicherung einspielen, Tablets auf
+die neue Adresse umstellen (QR-Code scannen).
+
+
+NEU: Namen aus Excel uebernehmen
+- Leitung > Neues Turnier > "Namen aus Excel/CSV laden ...".
+- Geht mit .xlsx (Excel, LibreOffice) und .csv. Alte .xls bitte vorher als .xlsx speichern.
+- Erkannt werden Spalten "Vorname" + "Nachname" oder eine Spalte "Name"/"Spieler"/"Teilnehmer".
+  Ohne Ueberschrift wird die erste Textspalte genommen (bzw. die ersten zwei, wenn
+  ueberall Vor- und Nachname getrennt stehen). Nummern-Spalten werden ignoriert.
+- Gleiche Namen werden durchnummeriert ("Petra Hoffmann (2)") und rot gemeldet.
+- Die Liste erscheint im Textfeld und kann vor dem Erstellen noch bearbeitet werden.
+- Alternativ: Namensspalte in Excel markieren, kopieren, ins Textfeld einfuegen.
+- Vorlage: Anmeldeliste-Vorlage.xlsx (im Dart-Turnier-Ordner).
+
+
+NEU: Ergebnisse korrigieren, Nachmelden, Spieler-Auskunft
+- Ergebnis korrigieren: In der Leitung auf ein Ergebnis klicken (Gruppe UND K.-o.,
+  auch nach dem K.-o.-Start). Neues Ergebnis eintragen -> OK, oder "Loeschen".
+  * Bleibt der Sieger gleich, wird nur das Ergebnis geaendert.
+  * Aendert sich im K.-o. der Sieger, rueckt der richtige Spieler nach. Waren
+    Folgespiele (z. B. Halbfinale, Spiel um Platz 3) schon gespielt, erscheint eine
+    rote Rueckfrage mit der Liste; nach "Ja" werden diese Ergebnisse geloescht und
+    die Spiele muessen neu gespielt werden.
+  * Laeuft das Spiel oder ein Folgespiel gerade am Tablet, wird die Korrektur
+    verweigert, bis es dort beendet/abgebrochen ist.
+  * Gruppenergebnis nach K.-o.-Start: Tabelle aendert sich, der K.-o.-Baum nicht
+    (Hinweis erscheint).
+  * Statistik (180er, High-Finish) des Spiels bleibt bei einer Korrektur erhalten.
+- Nachmelden: Leitung > Spieler > "Spieler nachmelden". Der Spieler kommt in die
+  kleinste Gruppe, in der noch nicht gespielt wurde (der Knopf zeigt welche); deren
+  Spiele werden neu angesetzt. Geht nicht waehrend der Live-Auslosung und nicht mehr,
+  wenn in allen Gruppen schon gespielt wurde. Im reinen K.-o.: solange kein K.-o.-Spiel
+  lief (Baum wird neu gelost).
+- Spieler-Auskunft: Leitung > Live > oben links Namen eingeben. Zeigt sofort:
+  spielt gerade / naechstes Spiel mit Gegner, Board und Wartezeit / ausgeschieden /
+  Platzierung, dazu alle Spiele und den Tabellenplatz. Die gleiche Zeile steht auch
+  in der Spielersuche der Handy-Ansicht.
+- Boards im K.-o.: Leitung > Werkzeuge > "Boards im K.-o.-System" (Haekchen pro Board,
+  jederzeit aenderbar). Tablets auf abgehakten Boards zeigen im K.-o. "Pause fuer Board X",
+  der Beamer zeigt dort "Pause".

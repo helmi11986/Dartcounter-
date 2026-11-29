@@ -1,0 +1,82 @@
+name: Turnier auf Windows testen
+on:
+  push:
+    branches: [turnier]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Node.js und cloudflared aus dem Zweig node-build holen
+        shell: bash
+        run: |
+          git fetch -q --depth 1 origin node-build
+          git worktree add ../nb FETCH_HEAD
+          mkdir -p Dart-Turnier/node
+          cp ../nb/node.exe ../nb/LICENSE.txt Dart-Turnier/node/
+          cp ../nb/cloudflared.exe Dart-Turnier/
+          mkdir -p ergebnis
+      - name: Feste Test-PINs (config.json)
+        shell: pwsh
+        run: |
+          '{"port":8080,"adminPin":"111111","boardPin":"222222","publicPort":8081,"tunnel":true,"publicUrl":""}' | Set-Content -Encoding ascii Dart-Turnier\config.json
+          "Windows: $((Get-CimInstance Win32_OperatingSystem).Caption)" | Tee-Object ergebnis\system.txt
+          "Firewall-Regel vorher: $([bool](Get-NetFirewallRule -DisplayName 'Dart-Turnier' -ErrorAction SilentlyContinue))" | Tee-Object -Append ergebnis\system.txt
+      - name: start.bat per Doppelklick-Ersatz starten
+        shell: pwsh
+        run: |
+          Start-Process -FilePath cmd.exe -ArgumentList '/c','start.bat > ..\ergebnis\start-bat-ausgabe.txt 2>&1' -WorkingDirectory "$PWD\Dart-Turnier"
+          $ok=$false; for($i=0;$i -lt 90 -and -not $ok;$i++){ Start-Sleep 1; try { $r=Invoke-WebRequest -UseBasicParsing http://localhost:8080/healthz -TimeoutSec 2; $ok=$r.StatusCode -eq 200 } catch {} }
+          "Server erreichbar: $ok (nach $i s)" | Tee-Object ergebnis\checks.txt
+          if(-not $ok){ exit 1 }
+      - name: Pruefen - Node-Version, Firewall, Browser, Online-Livestand
+        shell: pwsh
+        run: |
+          $o = 'ergebnis\checks.txt'
+          "Node-Version (mitgeliefert): $(& Dart-Turnier\node\node.exe -v)" | Tee-Object -Append $o
+          "Firewall-Regel angelegt: $([bool](Get-NetFirewallRule -DisplayName 'Dart-Turnier' -ErrorAction SilentlyContinue))" | Tee-Object -Append $o
+          Start-Sleep 5
+          $br = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'localhost:8080/admin' }
+          "Browser mit Turnierleitung geoeffnet: $([bool]$br) $($br.Name -join ',')" | Tee-Object -Append $o
+          $h=@{'x-pin'='111111'}
+          $i0 = Invoke-RestMethod -Headers $h http://localhost:8080/api/info
+          "Leitungs-Adressen: $($i0.urls.url -join ', ')" | Tee-Object -Append $o
+          $pub=''; for($i=0;$i -lt 60 -and -not $pub;$i++){ Start-Sleep 2; $pub=(Invoke-RestMethod -Headers $h http://localhost:8080/api/info).publicUrl }
+          "Online-Adresse (Tunnel): $pub" | Tee-Object -Append $o
+          if($pub){ $tok=$false; for($i=0;$i -lt 30 -and -not $tok;$i++){ Start-Sleep 3; try { $s=Invoke-WebRequest -UseBasicParsing "$pub/api/snapshot" -TimeoutSec 8; $tok=$s.StatusCode -eq 200 } catch {} }; "Online-Livestand aus dem Internet erreichbar: $tok" | Tee-Object -Append $o }
+          "Oeffentlicher Livestand lokal (Port 8081): $((Invoke-WebRequest -UseBasicParsing http://localhost:8081/api/snapshot).StatusCode)" | Tee-Object -Append $o
+      - name: Pruefen - Beamer-Fenster (Vollbild, Testrechner hat nur einen Bildschirm)
+        shell: pwsh
+        run: |
+          $o = 'ergebnis\checks.txt'
+          $n = @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match '--kiosk' }).Count
+          "Beamer automatisch (ohne zweiten Bildschirm soll nichts aufgehen): $n Kiosk-Prozesse" | Tee-Object -Append $o
+          $h=@{'x-pin'='111111'}
+          $r = Invoke-RestMethod -Method Post -Headers $h http://localhost:8080/api/beamer
+          "Knopf 'Beamer-Ansicht oeffnen' am PC -> gestartet: $($r.started)" | Tee-Object -Append $o
+          Start-Sleep 8
+          $k = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match '--kiosk' -and $_.CommandLine -match '/beamer' }
+          "Beamer-Vollbildfenster laeuft: $([bool]$k) $(@($k)[0].Name)" | Tee-Object -Append $o
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $bd=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp=New-Object System.Drawing.Bitmap $bd.Width,$bd.Height; $g=[System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($bd.Location,[System.Drawing.Point]::Empty,$bd.Size); $bmp.Save("$PWD\ergebnis\bildschirm-beamer.png");
+          "Bildschirm: $($bd.Width)x$($bd.Height)" | Tee-Object -Append $o
+          $k | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+      - name: Komplettes Turnier mit 4 Tablets und Server-Absturz
+        shell: pwsh
+        run: |
+          cd test
+          npm i --silent --no-audit --no-fund playwright@1.49.1 | Out-Null
+          npx playwright install chromium | Out-Null
+          node wintest.js ..\ergebnis
+      - name: Ergebnisse in Zweig windows-test-ergebnis ablegen
+        if: always()
+        shell: bash
+        run: |
+          cp Dart-Turnier/logs/server.log ergebnis/ 2>/dev/null || true
+          cd ergebnis && git init -q -b windows-test-ergebnis && git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add . && git commit -q -m "Windows-Test ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" windows-test-ergebnis

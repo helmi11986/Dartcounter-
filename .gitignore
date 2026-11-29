@@ -1,0 +1,8 @@
+Dart-Turnier/node/
+Dart-Turnier/cloudflared.exe
+Dart-Turnier/config.json
+Dart-Turnier/data/*
+!Dart-Turnier/data/.gitkeep
+Dart-Turnier/logs/*
+!Dart-Turnier/logs/.gitkeep
+test/node_modules/
