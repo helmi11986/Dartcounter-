@@ -382,7 +382,7 @@ NEU: Karte "Naechstes Spiel" am Tablet
 
 NEU: App - Einrichtung per QR-Code
 ----------------------------------
- - In den App-Einstellungen (5x oben rechts tippen) "QR-Code scannen" und den QR-Code des
+ - In den App-Einstellungen (5x schnell oben rechts oder oben links in die Ecke tippen) "QR-Code scannen" und den QR-Code des
    Boards aus Turnierleitung > Live > Boards und Tablets scannen: Adresse, Board und PIN
    werden uebernommen. Dafuer die neue APK installieren (Zweig apk-build).
 
@@ -548,3 +548,55 @@ NEU: Weniger Last durch Zuschauer-Handys
 - Tipp bei vielen Zuschauern (60+): Zuschauer NICHT ins WLAN der Tablets lassen,
   sondern ueber mobile Daten bzw. ein anderes WLAN und die Online-Adresse schauen
   lassen. Am besten bekommen die Tablets einen eigenen Router nur fuer das Turnier.
+
+
+NEU: Tablet einrichten ohne Tippen
+- Board-QR-Code mit der normalen Kamera des Tablets scannen -> der Browser oeffnet sich.
+- Oben erscheint ein gruener Balken: "In der Board-App oeffnen" antippen.
+- Die Board-App startet und ist sofort fertig eingerichtet (Adresse, Board, PIN).
+- Klappt nur mit der neuen Board-App (dart-board.apk ab Version 1.3) und Chrome.
+- Nach dem Tippen auf "In der Board-App oeffnen" trennt sich der Browser-Tab und zeigt
+  "Die App ist eingerichtet" (kann geschlossen werden).
+- Die Leitung zaehlt Tablets pro Geraet: Browser-Tab und App auf demselben Tablet zaehlen
+  als eins. "2 Tablets!" erscheint nur, wenn wirklich zwei Geraete dieselbe Board-Nummer haben.
+
+
+NEU: Akkustand der Tablets
+- Leitung > Live > "Alle Boards": hinter "Board X" steht der Akku des Tablets
+  (rot unter 20 %, "laedt" am Ladekabel). Ausfuehrlich: Werkzeuge > Selbsttest.
+- Funktioniert nur mit der Board-App ab Version 1.4 (im Browser bleibt der Akku unbekannt,
+  weil Chrome ihn ueber das Turnier-WLAN nicht herausgibt).
+
+
+NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
+- Handy-Ansicht und Leitung (Live, unter den Gruppen) zeigen "K.-o.-Baum (geplant)":
+  z. B. "Spiel 2: E1 - F4" (= Erster Gruppe E gegen Vierter Gruppe F), darunter
+  "jetzt: ..." mit den Namen nach aktuellem Tabellenstand.
+- Die Spielersuche zeigt zusaetzlich "Stand jetzt: Platz 2 (E2) - im K.-o. gegen F3 (Name)"
+  oder "reicht nicht fuers K.-o.".
+- Der Plan wird einmal festgelegt; der echte K.-o.-Baum entspricht ihm genau.
+- Nur bei Kreuz-Setzung (Standard). Bei "Beste gegen Schwaechste" haengt der Baum von
+  den Ergebnissen aller Gruppen ab und steht erst am Ende fest.
+- Beamer: Die Seite "K.-o.-Baum (geplant)" kommt erst in den letzten zwei Spieltagen der
+  Gruppenphase mit in die Rotation (vorher sind die Tabellen noch nicht aussagekraeftig).
+- Beamer-Seite "Alle Boards": laeuft jetzt waehrend des ganzen Turniers mit (nicht nur, wenn
+  gespielt wird). Laufende Spiele mit Livestand; freie Boards zeigen das naechste Spiel mit
+  "startbereit" (gruen) bzw. "ca. 10 Min" oder "wartet auf ...".
+  Im K.-o. erscheinen dort nur noch die fuer das K.-o. ausgewaehlten Boards.
+- NEU: Boards pro K.-o.-Runde. Turnierleitung -> Turnier (K.-o.-Ansicht), Karte "Boards pro Runde":
+  pro Runde Haekchen bei den Boards setzen, z.B. Achtelfinale alle 8, Viertelfinale Board 2 und 4,
+  Halbfinale Board 1 und 2. Die anderen Tablets zeigen "Pause", sobald die Runde dran ist, und
+  verschwinden von der Beamer-Seite "Alle Boards". Jederzeit waehrend des K.-o. aenderbar.
+- NEU: Turnierleitung uebersichtlicher
+  * Oben Statusleiste: Phase, Fortschrittsbalken, Spiele live, Tablets online, Ende ca.
+  * Kasten "Achtung" erscheint nur bei Problemen: startbereites Spiel ohne Tablet, Tablet
+    getrennt, lange keine Eingabe, Spiel dauert sehr lange, Akku unter 20 %, Spieler pausiert.
+  * Board-Kacheln mit Gruppe/Runde, Punkt = wer wirft; rot = kein Tablet, obwohl Spiel bereit.
+  * "Als Naechstes": je Board das naechste Spiel, Rest per Knopf aufklappbar.
+  * Gruppen: offene Spiele oben, gespielte eingeklappt ("Gespielt ... anzeigen / korrigieren"),
+    Fortschritt an den Gruppenknoepfen (z.B. "A · B1 4/10").
+  * Reiter "K.-o. vorbereiten": Weiterkommende, Setzung, Boards pro Runde, Legs pro Runde,
+    geplanter Baum - alles schon vor dem K.-o.-Start einstellbar.
+  * "Spieler suchen": Namen tippen -> offene Partie -> Ergebnis direkt eintragen (Papier).
+- Fehler behoben: Halb eingetippte Ergebnisse (Stift-Knopf oder "Spieler suchen") gingen
+  verloren, wenn man kurz woanders hinklickte und gleichzeitig an einem Board geworfen wurde.

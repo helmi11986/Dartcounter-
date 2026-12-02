@@ -70,7 +70,7 @@ function pushProgress(final) {
       try {
         const st = await a.evaluate(() => { const t = S.tour; if (!t) return {}; const gdone = t.groups.every(g => g.matches.every(m => m.done)); const fin = t.rounds ? t.rounds[t.rounds.length - 1][0] : null;
           return { gdone, ko: !!t.rounds, fin: !!(fin && fin.done && (!t.p3 || t.p3.done)), res: Object.keys(S.res).length } });
-        if (st.gdone && !st.ko) { log('Gruppenphase fertig, starte K.-o. Ergebnisse:', st.res); await a.evaluate(() => startKO()) }
+        if (st.gdone && !st.ko) { log('Gruppenphase fertig, starte K.-o. Ergebnisse:', st.res); await a.evaluate(() => { const N = koNR(S.tour); if (N >= 3) { for (const b of [1, 3, 5, 7]) setKoB(2, b, false); for (const b of [3, 4, 5, 6, 7, 8]) setKoB(1, b, false) } }); await sleep(1500); log('Boards pro Runde: VF', await a.evaluate(() => koList(S.tour, koNR(S.tour) - 3).join(',')), 'HF', await a.evaluate(() => koList(S.tour, koNR(S.tour) - 2).join(','))); await a.evaluate(() => startKO()) }
         if (st.fin) { done = true; stopReason = 'Turnier fertig'; log('Turnier fertig. Sieger:', await a.evaluate(() => { const t = S.tour, f = t.rounds[t.rounds.length - 1][0]; return t.players[f.w] })) }
       } catch (e) { log('Leitung Hinweis:', e.message.slice(0, 120)) }
       if (min() > MAXMIN) { done = true; stopReason = 'Zeitlimit ' + MAXMIN + ' Min erreicht' }
