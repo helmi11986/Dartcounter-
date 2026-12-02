@@ -89,8 +89,11 @@ function kill(c) { c.dead = true; clients.delete(c); try { c.res.destroy(); } ca
 setInterval(() => { const d = 'event: ping\ndata: ' + Date.now() + '\n\n'; for (const c of clients) send(c, d); }, 15000);
 
 function presence() {
-  const p = { boards: {}, viewers: 0, admins: 0 };
-  for (const c of clients) { if (c.role === 'board') p.boards[c.board] = (p.boards[c.board] || 0) + 1; else if (c.role === 'admin') p.admins++; else p.viewers++; }
+  const p = { boards: {}, viewers: 0, admins: 0 }, dev = {};
+  // pro Board die Zahl der GERAETE (Netzwerk-Adressen), nicht der Verbindungen:
+  // Browser-Tab und App auf demselben Tablet zaehlen als ein Tablet
+  for (const c of clients) { if (c.role === 'board') (dev[c.board] = dev[c.board] || new Set()).add(c.ip); else if (c.role === 'admin') p.admins++; else p.viewers++; }
+  for (const b in dev) p.boards[b] = dev[b].size;
   const nw = Date.now(); for (const [k, t] of pollSeen) { if (nw - t > 12000) pollSeen.delete(k); else p.viewers++; }
   return p;
 }
@@ -150,7 +153,8 @@ function lanUrls() {
     for (const i of list || []) if (i.family === 'IPv4' && !i.internal) out.push({ name, ip: i.address });
   const sc = x => /^192\.168\./.test(x.ip) ? 0 : /^10\./.test(x.ip) ? 1 : /^172\.(1[6-9]|2\d|3[01])\./.test(x.ip) ? 2 : 3;
   const vi = x => /vethernet|virtualbox|vmware|hyper-v|wsl|docker|loopback|bluetooth|tailscale|zerotier/i.test(x.name) ? 10 : 0;
-  out.sort((a, b) => sc(a) + vi(a) - sc(b) - vi(b));
+  const et = x => /^(ethernet|eth|en|lan)/i.test(x.name) ? -0.5 : /wlan|wi-?fi|wireless/i.test(x.name) ? 0.3 : 0;
+  out.sort((a, b) => sc(a) + vi(a) + et(a) - sc(b) - vi(b) - et(b));
   return out.map(x => ({ name: x.name, url: 'http://' + x.ip + ':' + cfg.port }));
 }
 const qrCache = new Map();
@@ -173,7 +177,7 @@ function index() {
     const f = path.join(ROOT, 'public', 'index.html'), m = fs.statSync(f).mtimeMs;
     if (!INDEX || m !== idxM) {
       idxM = m; INDEX = fs.readFileSync(f); INDEXGZ = zlib.gzipSync(INDEX, { level: 9 });
-      INDEXP = Buffer.from(INDEX.toString('utf8').replace('<head>', '<head><script>window.POLL=3000</script>'));   // Online-Variante: Zuschauer fragen regelmaessig ab
+      INDEXP = Buffer.from(INDEX.toString('utf8').replace('<head>', '<head><script>window.POLL=5000</script>'));   // Online-Variante: Zuschauer fragen regelmaessig ab
       INDEXPGZ = zlib.gzipSync(INDEXP, { level: 9 });
     }
   }
@@ -203,7 +207,7 @@ function events(req, res, q) {
   const r = roleOf(q.get('pin') || ''); let role = 'live', board = 0;
   if (r === 'admin' && q.get('role') === 'admin') role = 'admin';
   else if (r && q.get('role') === 'board') { role = 'board'; board = Math.max(1, Math.min(8, +q.get('board') || 1)); }
-  const c = { res, role, board, id: ++cid, dead: false };
+  const c = { res, role, board, id: ++cid, dead: false, ip: String(req.socket.remoteAddress || '').replace(/^::ffff:/, '') };
   if (!snapCache) snapCache = JSON.stringify(DBS);
   res.write('retry: 3000\n\nevent: snapshot\ndata: ' + snapCache + '\n\n');
   clients.add(c);
@@ -345,6 +349,7 @@ const server = http.createServer(async (req, res) => {
       const L = lanUrls(), pu = pubUrl();
       return json(res, 200, { url: pu ? pu + '/live' : (L[0] ? L[0].url + '/live' : ''), online: !!pu });
     }
+    if (p === '/app-geoeffnet') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>App eingerichtet</title><body style="font:20px system-ui,sans-serif;background:#e8ece7;color:#1c2a22;text-align:center;padding:18vh 20px"><div style="font-size:48px;color:#1f6e4a">&#10003;</div><h2>Die App ist eingerichtet</h2><p>Dieser Browser-Tab wird nicht mehr gebraucht und kann geschlossen werden.</p></body>'); }
     if (p === '/healthz') { res.writeHead(200); return res.end('ok'); }
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Nicht gefunden');
   } catch (e) {
