@@ -45,11 +45,25 @@ public class MainActivity extends Activity {
     private boolean dialogOpen = false;
     private AlertDialog curDlg;
     private EditText curHost, curBoard, curPin;
+    private boolean scanning = false;
+    private static final int REQ_CAM = 4711;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         sp = getSharedPreferences("dart", Context.MODE_PRIVATE);
+        // Absturz merken und beim naechsten Start anzeigen (zur Fehlersuche)
+        final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+            @Override public void uncaughtException(Thread t, Throwable ex) {
+                try {
+                    java.io.StringWriter sw = new java.io.StringWriter(); ex.printStackTrace(new java.io.PrintWriter(sw));
+                    String st = sw.toString(); if (st.length() > 1500) st = st.substring(0, 1500);
+                    getSharedPreferences("dart", Context.MODE_PRIVATE).edit().putString("crash", st).commit();
+                } catch (Throwable ignored) { }
+                if (prev != null) prev.uncaughtException(t, ex);
+            }
+        });
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         FrameLayout root = new FrameLayout(this);
@@ -92,6 +106,13 @@ public class MainActivity extends Activity {
             }
         });
 
+        String crash = sp.getString("crash", "");
+        if (!crash.isEmpty()) {
+            sp.edit().remove("crash").apply();
+            new AlertDialog.Builder(this).setTitle("Die App ist beim letzten Mal abgestuerzt")
+                .setMessage("Bitte diesen Text abfotografieren und weitergeben:\n\n" + crash)
+                .setPositiveButton("OK", null).show();
+        }
         if (sp.getString("host", "").isEmpty()) showSettings(); else load();
     }
 
@@ -149,14 +170,7 @@ public class MainActivity extends Activity {
         Button scan = new Button(this);
         scan.setText("QR-Code scannen (aus der Turnierleitung)");
         scan.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                IntentIntegrator ii = new IntentIntegrator(MainActivity.this);
-                ii.setDesiredBarcodeFormats(IntentIntegrator.QR_CODE);
-                ii.setPrompt("QR-Code der Turnierleitung scannen (Live > Boards und Tablets > QR)");
-                ii.setBeepEnabled(false);
-                ii.setOrientationLocked(false);
-                ii.initiateScan();
-            }
+            @Override public void onClick(View v) { startScan(); }
         });
         box.addView(scan);
         AlertDialog.Builder d = new AlertDialog.Builder(this);
@@ -185,8 +199,39 @@ public class MainActivity extends Activity {
         });
     }
 
+    private void startScan() {
+        if (android.os.Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.CAMERA}, REQ_CAM);
+            return;
+        }
+        try {
+            scanning = true;
+            if (BuildConfig.MODE == 0 && android.os.Build.VERSION.SDK_INT >= 21) { try { stopLockTask(); } catch (Exception ignored) { } }
+            IntentIntegrator ii = new IntentIntegrator(MainActivity.this);
+            ii.setDesiredBarcodeFormats(IntentIntegrator.QR_CODE);
+            ii.setPrompt("QR-Code der Turnierleitung scannen (Werkzeuge > Boards und Tablets)");
+            ii.setBeepEnabled(false);
+            ii.setOrientationLocked(false);
+            ii.initiateScan();
+        } catch (Throwable e) {
+            scanning = false;
+            new AlertDialog.Builder(this).setTitle("Scanner konnte nicht starten")
+                .setMessage(e.toString() + "\n\nBitte Adresse, Board und PIN von Hand eintragen.")
+                .setPositiveButton("OK", null).show();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(req, perms, res);
+        if (req != REQ_CAM) return;
+        if (res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) startScan();
+        else Toast.makeText(this, "Ohne Kamera-Erlaubnis kein Scannen. Bitte Adresse, Board und PIN von Hand eintragen.", Toast.LENGTH_LONG).show();
+    }
+
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
+        scanning = false;
         IntentResult r = IntentIntegrator.parseActivityResult(req, res, data);
         if (r == null) { super.onActivityResult(req, res, data); return; }
         String txt = r.getContents();
@@ -223,7 +268,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         immersive();
-        if (BuildConfig.MODE == 0) { try { startLockTask(); } catch (Exception ignored) { } }
+        if (BuildConfig.MODE == 0 && !scanning) { try { startLockTask(); } catch (Exception ignored) { } }
         web.onResume();
     }
 
