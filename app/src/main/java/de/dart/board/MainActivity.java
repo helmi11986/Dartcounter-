@@ -100,6 +100,7 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setUserAgentString(s.getUserAgentString() + " DartTurnierApp/" + BuildConfig.MODE);
+        web.addJavascriptInterface(new AppBridge(), "DartApp");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
@@ -199,6 +200,22 @@ public class MainActivity extends Activity {
                 load();
             }
         });
+    }
+
+    // Akkustand fuer die Turnierleitung (Chrome gibt ihn ueber HTTP nicht heraus)
+    public class AppBridge {
+        @android.webkit.JavascriptInterface
+        public String battery() {
+            try {
+                Intent i = registerReceiver(null, new android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                if (i == null) return "";
+                int lvl = i.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1), sc = i.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100);
+                int st = i.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1), pl = i.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0);
+                boolean chg = pl != 0 || st == android.os.BatteryManager.BATTERY_STATUS_CHARGING || st == android.os.BatteryManager.BATTERY_STATUS_FULL;
+                if (lvl < 0 || sc <= 0) return "";
+                return "{\"level\":" + Math.round(lvl * 100f / sc) + ",\"charging\":" + chg + "}";
+            } catch (Exception e) { return ""; }
+        }
     }
 
     // Einrichtung ueber Link aus dem Browser (Knopf "In der App oeffnen" auf der Board-Seite)
