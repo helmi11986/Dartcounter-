@@ -8,8 +8,8 @@ android {
     defaultConfig {
         minSdk 23
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 4
+        versionName '1.3'
     }
     flavorDimensions 'rolle'
     productFlavors {
@@ -17,13 +17,13 @@ android {
             dimension 'rolle'
             applicationId 'de.dart.board'
             buildConfigField 'int', 'MODE', '0'
-            manifestPlaceholders = [appLabel: 'Dart Board']
+            manifestPlaceholders = [appLabel: 'Dart Board', linkScheme: 'dartboard']
         }
         leitung {
             dimension 'rolle'
             applicationId 'de.dart.leitung'
             buildConfigField 'int', 'MODE', '1'
-            manifestPlaceholders = [appLabel: 'Dart Turnierleitung']
+            manifestPlaceholders = [appLabel: 'Dart Turnierleitung', linkScheme: 'dartleitung']
         }
     }
     compileOptions {

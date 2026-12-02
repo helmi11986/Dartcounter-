@@ -99,6 +99,7 @@ public class MainActivity extends Activity {
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setUserAgentString(s.getUserAgentString() + " DartTurnierApp/" + BuildConfig.MODE);
         web.setWebViewClient(new WebViewClient() {
             @Override
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
@@ -113,6 +114,7 @@ public class MainActivity extends Activity {
                 .setMessage("Bitte diesen Text abfotografieren und weitergeben:\n\n" + crash)
                 .setPositiveButton("OK", null).show();
         }
+        if (handleLink(getIntent())) return;
         if (sp.getString("host", "").isEmpty()) showSettings(); else load();
     }
 
@@ -197,6 +199,33 @@ public class MainActivity extends Activity {
                 load();
             }
         });
+    }
+
+    // Einrichtung ueber Link aus dem Browser (Knopf "In der App oeffnen" auf der Board-Seite)
+    private boolean handleLink(Intent in) {
+        try {
+            if (in == null || !Intent.ACTION_VIEW.equals(in.getAction()) || in.getData() == null) return false;
+            Uri u = in.getData();
+            String hs = u.getQueryParameter("h");
+            if (hs == null || hs.trim().isEmpty()) return false;
+            int bn = sp.getInt("board", 1);
+            try { String b = u.getQueryParameter("b"); if (b != null) bn = Integer.parseInt(b.trim()); } catch (Exception ignored) { }
+            String pin = u.getQueryParameter("p");
+            SharedPreferences.Editor ed = sp.edit().putString("host", hs.trim()).putInt("board", bn).putInt("mode", BuildConfig.MODE);
+            if (pin != null && !pin.isEmpty()) ed.putString("pin", pin.trim());
+            ed.apply();
+            if (curDlg != null && curDlg.isShowing()) { try { curDlg.dismiss(); } catch (Exception ignored) { } }
+            setIntent(new Intent());
+            Toast.makeText(this, BuildConfig.MODE == 0 ? "Eingerichtet: Board " + bn + " (" + hs + ")" : "Eingerichtet: Turnierleitung (" + hs + ")", Toast.LENGTH_LONG).show();
+            load();
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
+    @Override
+    protected void onNewIntent(Intent in) {
+        super.onNewIntent(in);
+        handleLink(in);
     }
 
     private void startScan() {
