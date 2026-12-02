@@ -57,20 +57,25 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
 
-        View corner = new View(this);
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(160, 160, Gravity.TOP | Gravity.END);
-        root.addView(corner, lp);
-        corner.setOnTouchListener(new View.OnTouchListener() {
+        // Einstellungen: 5x schnell in eine der oberen Ecken tippen (je ca. 2 x 2 cm)
+        int sz = (int) (130 * getResources().getDisplayMetrics().density);
+        View.OnTouchListener tapper = new View.OnTouchListener() {
             @Override public boolean onTouch(View v, MotionEvent e) {
                 if (e.getAction() == MotionEvent.ACTION_DOWN) {
                     long now = System.currentTimeMillis();
                     if (now - firstTap > 4000) { taps = 0; firstTap = now; }
                     taps++;
                     if (taps >= 5) { taps = 0; showSettings(); }
+                    else if (taps >= 2) Toast.makeText(MainActivity.this, "Einstellungen: noch " + (5 - taps) + "x tippen", Toast.LENGTH_SHORT).show();
                 }
                 return true;
             }
-        });
+        };
+        for (int g : new int[]{Gravity.TOP | Gravity.END, Gravity.TOP | Gravity.START}) {
+            View corner = new View(this);
+            root.addView(corner, new FrameLayout.LayoutParams(sz, sz, g));
+            corner.setOnTouchListener(tapper);
+        }
         setContentView(root);
 
         WebSettings s = web.getSettings();

@@ -30,7 +30,8 @@ Die App zeigt die Board-Seite des Turnier-Servers im Vollbild:
    - Den Code scannen: Adresse, Board-Nummer und PIN werden uebernommen und gespeichert
 
 4) Einstellungen spaeter aendern
-   - 5x schnell in die obere rechte Bildschirmecke tippen
+   - 5x schnell in die obere rechte oder linke Bildschirmecke tippen (ab dem 2. Tippen
+     erscheint unten "noch ...x tippen" als Bestaetigung)
 
 5) Tablet festsetzen (empfohlen)
    - Beim ersten Start fragt Android evtl. nach "Bildschirm anpinnen": bestaetigen.
