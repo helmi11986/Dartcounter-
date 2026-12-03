@@ -632,3 +632,6 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
   "Einstellungen & Werkzeuge" -> "Drucken und Test". Vor dem K.-o. mit Platzhaltern (A1, B4 ...)
   zum Ausfuellen von Hand, waehrend des K.-o. mit Namen und Ergebnissen. Im Druckfenster
   "Querformat" waehlen.
+- Fehler behoben (wichtig): Ohne Internet am PC konnte sich der Server beim wiederholten
+  Neustart des Online-Tunnels unter Windows selbst beenden. Jetzt laeuft der Server stabil
+  weiter, der Tunnel wird nur im Hintergrund neu versucht.

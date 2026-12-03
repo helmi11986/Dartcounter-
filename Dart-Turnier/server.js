@@ -444,7 +444,7 @@ function tunnelInfo() {
 // von start.bat neu gestartet wird. So bleibt die Online-Adresse (QR-Codes!) gleich.
 const TF = path.join(DATA, 'tunnel.json'), TLOG = path.join(LOGD, 'cloudflared.log');
 let tPid = 0, tWatch = null;
-function pidAlive(pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
+function pidAlive(pid) { if (!(pid > 0) || pid === process.pid) return false; try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
 function isCloudflared(pid) {
   try {
     if (process.platform === 'win32') return /cloudflared/i.test(require('child_process').execSync('tasklist /FI "PID eq ' + pid + '" /NH', { windowsHide: true }).toString());
@@ -487,16 +487,18 @@ function startTunnel() {
     else log('Online-Livestand-Fehler:', e.message);
   });
   p.unref(); tPid = p.pid;
+  const myPid = p.pid;
   let n = 0;
   const poll = setInterval(() => {
-    if (tState === 'missing') return clearInterval(poll);
+    // Nur fuer den eigenen cloudflared-Prozess zustaendig; wurde inzwischen neu gestartet, aufhoeren
+    if (tState === 'missing' || !myPid || tPid !== myPid) return clearInterval(poll);
     let txt = ''; try { txt = fs.readFileSync(TLOG, 'utf8'); } catch (e) {}
     const m = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/.exec(txt);
     if (m) {
       clearInterval(poll); tunnelUrl = m[0]; tState = 'ok'; tTry = 0;
       try { fs.writeFileSync(TF, JSON.stringify({ pid: tPid, url: tunnelUrl, port: cfg.publicPort, at: Date.now() })); } catch (e) {}
       log('Online-Livestand bereit: ' + tunnelUrl + '/live');
-    } else if (++n > 120) { clearInterval(poll); log('Online-Tunnel: keine Adresse erhalten (Internet?). Neuer Versuch ...'); try { process.kill(tPid); } catch (e) {} }
+    } else if (++n > 120) { clearInterval(poll); log('Online-Tunnel: keine Adresse erhalten (Internet?). Neuer Versuch ...'); if (myPid > 0 && myPid !== process.pid) { try { process.kill(myPid); } catch (e) {} } }
   }, 1000);
   tunnelWatch();
 }
