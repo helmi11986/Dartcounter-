@@ -628,3 +628,7 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
 - Uebersicht aufgeraeumt: Suchfeld oben in der Statusleiste, Board-Kacheln zeigen laufendes
   oder naechstes Spiel, Warteschlange per Knopf aufklappbar, grauer Hinweis
   "noch kein Tablet" entfaellt (steht schon bei "Tablets online" und in den Kacheln).
+- NEU: K.-o.-Baum drucken (DIN A4 quer). Turnierleitung -> "K.-o. vorbereiten" (Knopf oben) oder
+  "Einstellungen & Werkzeuge" -> "Drucken und Test". Vor dem K.-o. mit Platzhaltern (A1, B4 ...)
+  zum Ausfuellen von Hand, waehrend des K.-o. mit Namen und Ergebnissen. Im Druckfenster
+  "Querformat" waehlen.

@@ -106,7 +106,7 @@ table.bmq{font-size:3.1vh}.bmq td{padding:.9vh .6vw}
 .bmds{min-height:0;padding:.3vh .6vw}.bmdr .bmt1{font-size:3vh}
 
 .bmdr{text-align:center}.bmbig{font:700 11vh/1.05 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--brs)}.bmbig2{font:700 6vh "Barlow Condensed","Arial Narrow",sans-serif}.bmds{font-size:2.6vh}
-@media print{.plan{color:#000}.plan h3{break-after:avoid}nav,.noprint,h1,#sync{display:none!important}body{background:#fff}main{max-width:none}.pg{gap:8px}.pc{break-inside:avoid}}
+@page kb{size:A4 landscape;margin:7mm}.kbp{page:kb}@media print{.kbp svg{width:282mm!important;height:193mm!important}main:has(.kbp),body:has(.kbp){margin:0!important;padding:0!important}#app:has(.kbp){margin:0!important;padding:0!important}.plan{color:#000}.plan h3{break-after:avoid}nav,.noprint,h1,#sync{display:none!important}body{background:#fff}main{max-width:none}.pg{gap:8px}.pc{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -634,12 +634,41 @@ async function upLogo(d){try{const r=await fetch('/api/logo',{method:'POST',head
 async function delLogo(){try{await fetch('/api/logo',{method:'DELETE',headers:{'x-pin':localStorage.getItem('dartpin')||''}});if(S.info)S.info.logo=0;const t=S.tour;if(t&&t.logo){delete t.logo;putTour(t)}else render()}catch(e){note('Server nicht erreichbar.')}}
 function logoCard(t){return `<div class='card'><b>Logo für den Beamer</b><div class='mut' style='font-size:13px'>Erscheint oben links in der Beamer-Ansicht und groß beim Siegerpodest. Am besten PNG mit transparentem Hintergrund.</div>${t&&t.logo?`<img src='/logo?v=${t.logo}' alt='' style='max-width:100%;max-height:90px;display:block;margin:8px auto;background:#8884;padding:6px;border-radius:8px'>`:''}<div class='sp'></div><div class='row'><button class='b s' onclick='pickLogo()'>${t&&t.logo?'Logo ändern …':'Logo hochladen …'}</button>${t&&t.logo?`<button class='b s' onclick='delLogo()'>Logo entfernen</button>`:''}</div></div>`}
 function toolsCard(t){if(!t||!t.players||drawing(t))return '';
- return `<div class='card'><b>Drucken und Test</b><div class='sp'></div><button class='b s' onclick='S.tab="plan";render()'>Spielplan und Ergebnisse drucken</button>${t.test?`<div class='sp'></div><div class='mut' style='font-size:13px'>Testturnier: Zufallsergebnisse eintragen (Statistiken werden mit erzeugt).</div><div class='row' style='margin-top:6px'>${t.groups&&!(t.rounds)?`<button class='b s' onclick='testFill("g")'>Alle Gruppenspiele würfeln</button>`:''}${t.rounds?`<button class='b s' onclick='testFill("k")'>Nächste K.-o.-Runde würfeln</button>`:''}</div>`:''}</div>`}
+ return `<div class='card'><b>Drucken und Test</b><div class='sp'></div><button class='b s' onclick='S.tab="plan";render()'>Spielplan und Ergebnisse drucken</button>${t.rounds||(t.mode==='gk'&&t.groups)?`<div class='sp'></div><button class='b s' onclick='S.tab="kbaum";render()'>K.-o.-Baum drucken (DIN A4 quer)</button>`:''}${t.test?`<div class='sp'></div><div class='mut' style='font-size:13px'>Testturnier: Zufallsergebnisse eintragen (Statistiken werden mit erzeugt).</div><div class='row' style='margin-top:6px'>${t.groups&&!(t.rounds)?`<button class='b s' onclick='testFill("g")'>Alle Gruppenspiele würfeln</button>`:''}${t.rounds?`<button class='b s' onclick='testFill("k")'>Nächste K.-o.-Runde würfeln</button>`:''}</div>`:''}</div>`}
 async function testFill(w){const t=S.tour;if(ROLE!=='admin'||!t||!t.test)return;const ri=n=>Math.floor(Math.random()*n),todo=[];
  const mk=(k,L,a,b)=>{const wa=Math.random()<.5,lo=ri(L),la=wa?L:lo,lb=wa?lo:L,sc=()=>[0,0].map(()=>({s:Math.random()<.35?ri(3):0,f:Math.random()<.6?40+ri(131):0,a:+(35+Math.random()*50).toFixed(2)}));const q=sc();todo.push([k,la,lb,{i:[a,b],s:q.map(x=>x.s),f:q.map(x=>x.f),a:q.map(x=>x.a)}])};
  if(w==='g'&&t.groups)t.groups.forEach((g,gi)=>g.matches.forEach((m,i)=>{if(!m.done&&!m.bye&&typeof m.a==='number'&&typeof m.b==='number')mk(t.id+'_g'+gi+'-'+i,t.legs,m.a,m.b)}));
  if(w==='k'&&t.rounds){const r=t.rounds.findIndex(rd=>rd.some(m=>!m.done&&typeof m.a==='number'&&typeof m.b==='number'));if(r>=0)t.rounds[r].forEach((m,i)=>{if(!m.done&&!m.bye&&typeof m.a==='number'&&typeof m.b==='number')mk(t.id+'_k'+(t.ke||0)+'_'+r+'-'+i,lgR(t,r),m.a,m.b)})}
  for(const x of todo)await setRes(...x);render()}
+function kbView(){const t=S.tour;if(!t)return `<div class='card mut'>Kein Turnier.</div>`;
+ const pl=t.groups&&!t.rounds&&planOk(t)?t.kplan.m:null,NR=t.rounds?t.rounds.length:koNR(t),M=2**(NR-1),gl=i=>String.fromCharCode(65+i);
+ if(!t.rounds&&!(t.mode==='gk'&&t.groups))return `<div class='card mut'>Kein K.-o.-System in diesem Turnier.</div>`;
+ const P=id=>id===undefined?'':id===null?'Freilos':esc(t.players[id]);
+ const W=2770,H=1900,top=230,bot=H-60,fw=380,colW=(W-fw-80)/(2*Math.max(1,NR-1)),bw=Math.min(520,colW-26),gap=colW-bw;
+ const sizeF=Math.max(18,Math.min(NR<=4?42:30,Math.floor((bot-top)/(M/2)/3.2)));
+ const mt=(r,i)=>{if(t.rounds){const m=t.rounds[r][i];return {a:P(m.a),b:P(m.b),sa:m.done&&!m.bye?m.la:'',sb:m.done&&!m.bye?m.lb:'',w:m.done?m.w:undefined,ia:m.a,ib:m.b,bye:m.bye}}
+  if(r===0&&pl){const x=pl[i];return {a:'',b:'',pa:gl(x[0])+(x[1]+1),pb:gl(x[2])+(x[3]+1)}}return {a:'',b:''}};
+ let g='';const ln=(x1,y1,x2,y2)=>{g+=`<line x1='${x1}' y1='${y1}' x2='${x2}' y2='${y2}' stroke='#000' stroke-width='3'/>`};
+ const box=(x,y,w,m,big)=>{const h=big?150:Math.max(70,Math.min(145,sizeF*3.4)),fs=big?38:sizeF,y0=y-h/2,sw=big?70:Math.round(fs*1.6);
+  g+=`<rect x='${x}' y='${y0}' width='${w}' height='${h}' fill='#fff' stroke='#000' stroke-width='${big?5:3}'/><line x1='${x}' y1='${y}' x2='${x+w}' y2='${y}' stroke='#000' stroke-width='1.5'/><line x1='${x+w-sw}' y1='${y0}' x2='${x+w-sw}' y2='${y0+h}' stroke='#000' stroke-width='1.5'/>`;
+  const tx=(s,yy,b,ph)=>{const av=w-sw-16,f2=Math.max(Math.round(fs*.7),Math.min(fs,Math.floor(av/((s||'').length*.58||1))));if(s)g+=`<text x='${x+8}' y='${yy}' font-size='${f2}' font-weight='${b?700:400}' ${s.length*f2*.58>av?`textLength='${av}' lengthAdjust='spacingAndGlyphs'`:''}>${s}</text>`;else if(ph)g+=`<text x='${x+10}' y='${yy}' font-size='${fs}' fill='#666'>${ph}</text>`};
+  tx(m.a,y-h/4+fs*.36,m.w!==undefined&&m.w===m.ia,m.pa);tx(m.b,y+h/4+fs*.36,m.w!==undefined&&m.w===m.ib,m.pb);
+  if(m.sa!==''&&m.sa!==undefined){g+=`<text x='${x+w-sw/2}' y='${y-h/4+fs*.36}' font-size='${fs}' text-anchor='middle' font-weight='700'>${m.sa}</text><text x='${x+w-sw/2}' y='${y+h/4+fs*.36}' font-size='${fs}' text-anchor='middle' font-weight='700'>${m.sb}</text>`}
+  if(m.bye)g+=`<text x='${x+w-sw/2}' y='${y+fs*.36}' font-size='${fs*.7}' text-anchor='middle'>weiter</text>`};
+ const yOf=(r,j)=>{const n=M/2**(r+1);return top+(j+.5)*(bot-top)/n};
+ for(let r=0;r<NR-1;r++){const n=M/2**r,half=n/2,xl=40+r*colW,xr=W-40-r*colW-bw;
+  for(let i=0;i<n;i++){const left=i<half,j=left?i:i-half,y=yOf(r,j),x=left?xl:xr,m=mt(r,i);
+   const ny=r+1<NR-1?yOf(r+1,j>>1):(top+bot)/2;
+   if(left){const ex=x+bw,mx=ex+gap/2;ln(ex,y,mx,y);ln(mx,y,mx,ny);ln(mx,ny,r+1<NR-1?ex+gap:W/2-fw/2,ny)}else{const mx=x-gap/2;ln(x,y,mx,y);ln(mx,y,mx,ny);ln(mx,ny,r+1<NR-1?x-gap:W/2+fw/2,ny)}
+   box(x,y,bw,m)}
+  const rn=rname(NR-1-r,r),lg=lgR(t,r);g+=`<text x='${xl+bw/2}' y='${top-60}' font-size='30' font-weight='700' text-anchor='middle'>${rn}</text><text x='${xl+bw/2}' y='${top-25}' font-size='22' text-anchor='middle' fill='#444'>Best of ${2*lg-1}</text><text x='${xr+bw/2}' y='${top-60}' font-size='30' font-weight='700' text-anchor='middle'>${rn}</text><text x='${xr+bw/2}' y='${top-25}' font-size='22' text-anchor='middle' fill='#444'>Best of ${2*lg-1}</text>`}
+ const cy=(top+bot)/2;g+=`<text x='${W/2}' y='${cy-120}' font-size='44' font-weight='700' text-anchor='middle'>FINALE</text><text x='${W/2}' y='${cy-88}' font-size='24' text-anchor='middle' fill='#444'>Best of ${2*lgR(t,NR-1)-1}</text>`;box(W/2-fw/2,cy,fw,mt(NR-1,0),true);
+ g+=`<text x='${W/2}' y='${cy+160}' font-size='30' text-anchor='middle'>Sieger:</text><line x1='${W/2-fw/2}' y1='${cy+230}' x2='${W/2+fw/2}' y2='${cy+230}' stroke='#000' stroke-width='2'/>`;
+ {const f=t.rounds&&t.rounds[NR-1][0];if(f&&f.done)g+=`<text x='${W/2}' y='${cy+220}' font-size='40' font-weight='700' text-anchor='middle'>${P(f.w)}</text>`}
+ if(t.p3||t.third){const m=t.p3?{a:P(t.p3.a),b:P(t.p3.b),sa:t.p3.done?t.p3.la:'',sb:t.p3.done?t.p3.lb:'',w:t.p3.done?t.p3.w:undefined,ia:t.p3.a,ib:t.p3.b}:{a:'',b:''};g+=`<text x='${W/2}' y='${cy+340}' font-size='28' font-weight='700' text-anchor='middle'>Spiel um Platz 3</text>`;box(W/2-fw/2,cy+430,fw,m)}
+ const hd=`${esc(t.name||'Dart-Turnier')}${t.test?' (TESTTURNIER)':''} · K.-o.-Baum`;
+ g=`<text x='40' y='70' font-size='52' font-weight='700'>${hd}</text><text x='${W-40}' y='70' font-size='24' text-anchor='end' fill='#444'>Stand ${new Date().toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}${pl?' · „A1“ = Gruppe A, Platz 1':''}</text>`+g;
+ return `<div class='noprint'><div class='row'><button class='b' onclick='window.print()'>Drucken</button><button class='b s' onclick='S.tab="tour";render()'>Zurück</button></div><div class='mut' style='font-size:13px;margin-top:6px'>Im Druckfenster „Querformat“ wählen. Bei mehr als 32 Spielern im K.-o. besser auf DIN A3 drucken.</div><div class='sp'></div></div><div class='kbp'><svg viewBox='0 0 ${W} ${H}' xmlns='http://www.w3.org/2000/svg' font-family='Arial,Helvetica,sans-serif' style='width:100%;height:auto;background:#fff;display:block'>${g}</svg></div>`}
 function planView(){const t=S.tour;if(!t)return `<div class='card mut'>Kein Turnier.</div>`;
  const P=id=>id===undefined?'–':id===null?'Freilos':esc(t.players[id])+((t.dq||[]).includes(id)?' (DQ)':''),sc=m=>m.vd?'gestrichen':m.done?(m.bye?'weiter':m.la+' : '+m.lb+(m.wo?' kampflos':'')):'offen';
  const tb=rows=>`<table class='pt'>${rows}</table>`;let h=`<div class='noprint'><div class='row'><button class='b' onclick='window.print()'>Drucken</button><button class='b s' onclick='S.tab="tour";render()'>Zurück</button></div><div class='sp'></div></div><div class='plan'><h2 style='margin:0'>${esc(t.name||'Dart-Turnier')}${t.test?' (TESTTURNIER)':''} · Spielplan und Ergebnisse</h2><div class='mut'>Stand ${new Date().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})} · ${t.players.length} Spieler · ${t.start} · Legs ${t.legs}</div>`;
@@ -744,7 +773,7 @@ function koSetupCard(t){const all=t.groups.flatMap(x=>x.matches).filter(m=>!m.vd
   <div class="sp"></div><button class="b" ${open?'disabled style="opacity:.45"':''} onclick="startKO()">K.-o.-Phase starten</button>${open?'<div class="mut" style="margin-top:6px;font-size:14px">Erst nach allen Gruppenspielen möglich.</div>':''}</div>`}
 function koLegsCard(t){const N=koNR(t),L=N-1;return `<div class="card"><b>Legs zum Sieg pro Runde</b><div class="mut" style="font-size:13px">Gilt für noch nicht gestartete Partien.</div>${[...Array(N).keys()].map(r=>{const d=L-r;return `<div class="row" style="margin-top:6px"><span class="mut" style="flex:2">${rname(d,r)}</span><select onchange="setKl(${d},this.value)">${[1,2,3,4,5,6,7].map(x=>`<option ${lgR(t,r)===x?'selected':''}>${x}</option>`).join('')}</select></div>`}).join('')}</div>`}
 function koBoardsCard(t){const nbA=t.boards||8,N=koNR(t),L=N-1;if(nbA<2)return '';return `<div class="card"><b>Boards pro Runde</b><div class="mut" style="font-size:13px">Häkchen = auf diesem Board wird die Runde gespielt. Die anderen Tablets haben Pause, sobald die Runde dran ist. Jederzeit änderbar.</div>${[...Array(N).keys()].map(r=>{const d=L-r,Lb=koList(t,r);return `<div style="margin-top:8px"><div class="mut" style="font-size:14px">${rname(d,r)}${d===0&&(t.p3||t.third)?' + Platz 3':''}</div><div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:2px">${Array.from({length:nbA},(_,i)=>i+1).map(b=>`<label style="display:flex;gap:5px;align-items:center;font-size:15px"><input type="checkbox" style="width:auto" ${Lb.includes(b)?'checked':''} onchange="setKoB(${d},${b},this.checked)">${b}</label>`).join('')}</div></div>`}).join('')}</div>`}
-function koPrep(t){return koSetupCard(t)+koBoardsCard(t)+lvCard(t)+koLegsCard(t)+koPreview(t)}
+function koPrep(t){return `<button class='b s' style='width:100%;margin-bottom:12px' onclick='S.tab="kbaum";render()'>🖨 K.-o.-Baum drucken (DIN A4 quer)</button>`+koSetupCard(t)+koBoardsCard(t)+lvCard(t)+koLegsCard(t)+koPreview(t)}
 function seenB(t,b){if(!S.seen||S.seen.id!==t.id){let o=null;try{o=JSON.parse(localStorage.getItem('dartseen')||'null')}catch(e){}S.seen=o&&o.id===t.id?o:{id:t.id,b:[]}}
  const pr=S.pres&&S.pres.boards||{};let ch=false;Object.keys(pr).forEach(k=>{if(pr[k]>0&&!S.seen.b.includes(+k)){S.seen.b.push(+k);ch=true}});if(ch)try{localStorage.setItem('dartseen',JSON.stringify(S.seen))}catch(e){}
  return S.seen.b.includes(b)}
@@ -990,12 +1019,12 @@ function render(){
  const $t=(id,on)=>{const e=document.getElementById(id);if(e)e.classList.toggle('on',on)};
  $t('t-game',S.tab==='game');$t('t-tour',S.tab==='tour');
  document.title=ROLE==='admin'?'Turnierleitung':ROLE==='board'?'Board '+BNUM:'Livestand';
- document.querySelector('nav').style.display=(ROLE==='live'||ROLE==='admin'||S.tab==='print'||S.tab==='plan'||S.tab==='arch'||S.needPin)?'none':'';
+ document.querySelector('nav').style.display=(ROLE==='live'||ROLE==='admin'||S.tab==='print'||S.tab==='plan'||S.tab==='kbaum'||S.tab==='arch'||S.needPin)?'none':'';
  document.getElementById('t-game').style.display=ROLE==='admin'?'none':'';
  document.querySelector('h1').textContent=ROLE==='live'?((S.tour&&S.tour.name)||'Livestand'):ROLE==='admin'?'Turnierleitung'+(S.tour&&S.tour.name?' · '+S.tour.name:''):'Board '+BNUM;
  document.body.className=ROLE+(BEAMER?' bm':'')+(ROLE==='board'&&S.tab==='game'&&S.g&&!S.g.pre&&!S.g.done?' gm':'');
  const keep={};document.querySelectorAll('#app input[id],#app textarea[id]').forEach(e=>{if(e.type!=='checkbox'&&e.type!=='radio'&&e.type!=='file'&&e.value!==e.defaultValue)keep[e.id]=e.value});
- document.getElementById('app').innerHTML=S.needPin?pinView():ROLE==='live'?(BEAMER?beamerView(S.tour):specView(S.tour)):S.tab==='print'?printView():S.tab==='plan'?planView():S.tab==='arch'?archView():S.tab==='game'?gameView():tourView();
+ document.getElementById('app').innerHTML=S.needPin?pinView():ROLE==='live'?(BEAMER?beamerView(S.tour):specView(S.tour)):S.tab==='print'?printView():S.tab==='plan'?planView():S.tab==='kbaum'?kbView():S.tab==='arch'?archView():S.tab==='game'?gameView():tourView();
  if(ROLE==='board'){const o=tabFull();if(o)document.getElementById('app').insertAdjacentHTML('beforeend',o)}
  for(const k in keep){const e=document.getElementById(k);if(e&&e.value===e.defaultValue)e.value=keep[k]}
  {const m=document.querySelector('main');if(m)m.style.zoom=ROLE==='board'?(S.fs||1):'';
