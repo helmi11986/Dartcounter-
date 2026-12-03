@@ -17,7 +17,7 @@ jobs:
         with:
           gradle-version: '8.7'
       - run: gradle assembleBoardDebug assembleLeitungDebug
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: dart-apks
           path: app/build/outputs/apk/*/debug/*.apk
