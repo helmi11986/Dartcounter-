@@ -618,3 +618,8 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
   wer wirft), zwei nebeneinander. Gleiche Kacheln auf den Tablets unter "Turnier".
 - Ueberall "Best of 3" statt "Ziel 2 Legs". Freies Tablet im K.-o.: "Auf diesem Board ist gerade
   kein Spiel". Akku in der Leitung kurz als Batterie-Symbol.
+- NEU: Livestand im Vollbild auf ausgewaehlten Tablets (ab Halbfinale). Turnierleitung ->
+  "K.-o. vorbereiten" bzw. K.-o.-Ansicht -> Karte "Livestand im Vollbild": Boards anhaken.
+  Diese Tablets zeigen Halbfinale, Finale und Spiel um Platz 3 gross im Vollbild, solange sie
+  selbst kein Spiel haben (bei eigenem Spiel verschwindet das Vollbild automatisch).
+  "x 2 Min ausblenden" oben rechts blendet es kurz aus. Andere Tablets zeigen nichts davon.
