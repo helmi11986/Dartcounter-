@@ -625,3 +625,6 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
   "x 2 Min ausblenden" oben rechts blendet es kurz aus. Andere Tablets zeigen nichts davon.
 - Leitung: Laufende Spiele in der Gruppenliste gruen "laeuft auf Board X" mit Stand;
   doppelte Anzeigen (Fortschritt, Tabellenplatz bei "Spieler suchen") entfernt.
+- Uebersicht aufgeraeumt: Suchfeld oben in der Statusleiste, Board-Kacheln zeigen laufendes
+  oder naechstes Spiel, Warteschlange per Knopf aufklappbar, grauer Hinweis
+  "noch kein Tablet" entfaellt (steht schon bei "Tablets online" und in den Kacheln).

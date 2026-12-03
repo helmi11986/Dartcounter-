@@ -601,6 +601,8 @@ function queueOf(t,lim){if(!t||!t.players||drawing(t))return [];const c=[],busy=
   if(!bd){const al=x.ko?koList(t,x.ri===undefined?-1:x.ri):[...Array(nb).keys()].map(k=>k+1),f=al.find(b=>!used.has(b));if(f){bd=f;used.add(f)}else bd=0}
   let w;if(bd){const n=bc[bd]||0;bc[bd]=n+1;w=Math.round(((liveB.has(bd)?.5:0)+n)*av)}else{w=(Math.floor(un/nb)+1)*av;un++}
   return {k:x.k,ia:x.m.a,ib:x.m.b,a:t.players[x.m.a],b:t.players[x.m.b],lb:x.lb,bd,st:aw?'wartet auf '+aw:bz?'Spieler noch im Spiel':'',w}})}
+function queueMore(t){const q=queueOf(t,60);if(!q.length)return '';if(!S.qAll)return `<button class='b s' style='width:100%;margin-bottom:12px' onclick='S.qAll=true;render()'>Warteschlange anzeigen (${q.length>=60?'60+':q.length} Spiele)</button>`;
+ return `<div class='card'><div class='row'><b>Warteschlange</b><button class='b s sm' style='flex:none' onclick='S.qAll=false;render()'>Ausblenden</button></div>${q.map((x,i)=>{const rd=!x.w&&!x.st;return `<div class='m'><div class='t'>${i+1}. ${esc(x.a)} <span class='mut'>–</span> ${esc(x.b)}<div class='mut' style='font-size:12px'>${[x.bd?'Board '+x.bd:'',x.lb,x.st].filter(Boolean).map(esc).join(' · ')}</div></div><span style='white-space:nowrap;${rd?'color:var(--grn);font-weight:700':''}' class='${rd?'':'mut'}'>${x.w?'ca. '+x.w+' Min':'startbereit'}</span></div>`}).join('')}</div>`}
 function queueCard(t,title){const q=queueOf(t,60);if(!q.length)return '';const et=etaTxt(t),seen=new Set(),top=[],rest=[];
  q.forEach(x=>{if(x.bd&&!seen.has(x.bd)){seen.add(x.bd);top.push(x)}else rest.push(x)});if(!top.length)top.push(...rest.splice(0,3));
  const it=x=>{const rd=!x.w&&!x.st;return `<div class='m'><div class='t'>${q.indexOf(x)+1}. ${esc(x.a)} <span class='mut'>–</span> ${esc(x.b)}<div class='mut' style='font-size:12px'>${[x.bd?'Board '+x.bd:'',x.lb,x.st].filter(Boolean).map(esc).join(' · ')}</div></div><span style='white-space:nowrap;${rd?'color:var(--grn);font-weight:700':''}' class='${rd?'':'mut'}'>${x.w?'ca. '+x.w+' Min':'startbereit'}</span></div>`};
@@ -750,7 +752,7 @@ function phaseOf(t){if(drawing(t))return 'Auslosung';if(t.rounds){const L=t.roun
 function progOf(t){const all=t.rounds?t.rounds.flat().concat(t.p3?[t.p3]:[]).filter(m=>!m.bye&&!m.vd):(t.groups||[]).flatMap(g=>g.matches).filter(m=>!m.vd&&!m.bye);return {d:all.filter(m=>m.done).length,n:all.length,lb:t.rounds?'K.-o.-Spiele':t.mode==='gk'?'Gruppenspiele':'Spiele'}}
 function statusBar(t){const p=progOf(t),pc=p.n?Math.round(100*p.d/p.n):0,e=etaOf(t),act=t.rounds?koList(t):[...Array(t.boards||1).keys()].map(i=>i+1),pr=(S.pres&&S.pres.boards)||{},on=act.filter(b=>pr[b]>0).length,lv=Object.values(S.live).filter(x=>x&&!x.idle&&x.key&&x.key.startsWith(t.id+'_')).length,fin=phaseOf(t)==='Turnier beendet';
  const it=(l,v,c)=>`<div class='sbi'><div class='mut'>${l}</div><div class='sbv' ${c?`style='color:${c}'`:''}>${v}</div></div>`;
- return `<div class='card sbar'>${it('Phase',esc(phaseOf(t)))}<div class='sbi' style='flex:2;min-width:220px'><div class='mut'>${p.lb}: <b>${p.d}</b> von ${p.n} gespielt</div><div class='pbar'><div style='width:${pc}%'></div></div></div>${it('Live',lv)}${S.pres?it('Tablets online',on+'/'+act.length,on<act.length?'#b8651b':''):''}${e&&e.e&&!fin?it('Ende ca.',hm(e.e)):''}</div>`}
+ return `<div class='card sbar'>${it('Phase',esc(phaseOf(t)))}<div class='sbi' style='flex:2;min-width:220px'><div class='mut'>${p.lb}: <b>${p.d}</b> von ${p.n} gespielt</div><div class='pbar'><div style='width:${pc}%'></div></div></div>${it('Live',lv)}${S.pres?it('Tablets online',on+'/'+act.length,on<act.length?'#b8651b':''):''}${e&&e.e&&!fin?it('Ende ca.',hm(e.e)):''}${t.players&&!drawing(t)?`<div class='sbi' style='flex:1.4;min-width:230px'><input id='aq' type='search' placeholder='🔍 Spieler suchen …' title='Wann und wo spielt …? · Ergebnis ohne Tablet eintragen' autocomplete='off' value='${esc(S.aq||'')}' oninput='S.aq=this.value;document.getElementById("ares").innerHTML=aSearch(S.tour)'></div>`:''}</div>`}
 function alertCard(t){if(drawing(t))return '';const n=t.boards||2,pr=S.pres?S.pres.boards||{}:null,now=Date.now(),q=queueOf(t,60),av=avgMin(t),A=[],act=t.rounds?koList(t):[...Array(n).keys()].map(i=>i+1),off=[],nv=[];
  for(let b=1;b<=n;b++){const x=S.live[b],on=x&&!x.idle,c=pr?pr[b]||0:1,dv=(S.dev||{})[b];
   if(on){const mn=x.t0?Math.round((now-x.t0)/60000):0,idle=x.at?Math.round((now-x.at)/60000):0,nm=esc(x.names[0])+' – '+esc(x.names[1]);
@@ -760,7 +762,6 @@ function alertCard(t){if(drawing(t))return '';const n=t.boards||2,pr=S.pres?S.pr
   else if(pr&&!c&&act.includes(b)){if(!seenB(t,b))nv.push(b);else if(q.some(y=>y.bd===b&&!y.st&&!y.w))off.push(b)}
   if(c&&dv&&dv.bat>=0&&dv.bat<20&&!dv.chg&&now-dv.t<300000)A.push(['o',`Board ${b}: Akku nur noch ${dv.bat} % – bitte ans Ladekabel.`])}
  if(off.length)A.unshift(['r',`${off.length>1?'Board '+off.join(', ')+': Spiele':'Board '+off[0]+': Spiel'} startbereit, aber kein Tablet verbunden.`]);
- if(nv.length)A.push(['n',`Noch kein Tablet verbunden: Board ${nv.join(', ')}.`]);
  const wt=queueOf(t,400).filter(x=>x.st&&/pausiert|verspätet|nicht da/.test(x.st)).length;if(wt)A.push(['o',`${wt} Spiel${wt>1?'e warten':' wartet'} auf pausierte oder verspätete Spieler.`]);
  if(t.mode==='gk'&&!t.rounds){const p=progOf(t);if(p.n&&p.d===p.n)A.push(['g',`Alle Gruppenspiele sind fertig – die K.-o.-Phase kann gestartet werden. <button class='b sm' style='margin-left:6px' onclick="S.tv='p';render()">K.-o. vorbereiten</button>`])}
  if(!A.length)return '';const bad=A.some(x=>x[0]==='r'||x[0]==='o');
@@ -877,7 +878,7 @@ function adminLayout(t,both,showK){const tab=S.at||'live',T=(k,l)=>`<button clas
   const prep=t.mode==='gk'&&!t.rounds;if(prep)r+=`<nav style="margin-top:0"><button class="${S.tv!=='p'?'on':''}" onclick="S.tv='g';render()">Gruppen</button><button class="${S.tv==='p'?'on':''}" onclick="S.tv='p';render()">K.-o. vorbereiten</button></nav>`;
   r+=showK?koView(t):prep&&S.tv==='p'?koPrep(t):groupView(t);
   if(both&&showK)r+=`<button class="b s" onclick="danger('ko',()=>{S.tour.rounds=null;S.tv='g';putTour(S.tour)})">${lbl('ko','K.-o. zurücksetzen (Weiterkommende ändern)')}</button><div class="sp"></div>`;
-  h+=statusBar(t)+`<div class="cols"><div>${alertCard(t)}${infoCard(t)}${boardOverview(t)}${queueCard(t)}</div><div>${r}</div></div>`}
+  h+=statusBar(t)+`<div class="cols"><div><div id="ares">${aSearch(t)}</div>${alertCard(t)}${boardOverview(t)}${queueMore(t)}</div><div>${r}</div></div>`}
  else if(tab==='spieler')h+=`<div class="cols3"><div>${addCard(t)}${awayCard(t)}${renameCard(t)}</div><div>${dqCard(t)}</div></div>`;
  else h+=`<div class="cols3"><div>${adminPanel(t)}</div><div>${rulesCard(t)}${logoCard(t)}${selfCard(t)}${toolsCard(t)}${backupCard()}${archCard()}${pinCard()}<button class="b s" onclick="danger('tour',()=>{dropTour()})">${lbl('tour','Turnier verwerfen')}</button></div></div>`;
  return h}
