@@ -600,3 +600,21 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
   * "Spieler suchen": Namen tippen -> offene Partie -> Ergebnis direkt eintragen (Papier).
 - Fehler behoben: Halb eingetippte Ergebnisse (Stift-Knopf oder "Spieler suchen") gingen
   verloren, wenn man kurz woanders hinklickte und gleichzeitig an einem Board geworfen wurde.
+- QR-Adresse: Die gewaehlte Netzwerk-Adresse (Boards und Tablets -> "Netzwerk-Adresse des PCs")
+  wird jetzt gespeichert. Ohne Auswahl wird die Ethernet-Adresse (Kabel zum Turnier-Router)
+  vor WLAN bevorzugt.
+- "Achtung"-Kasten: Boards, an denen sich noch nie ein Tablet angemeldet hat, stehen nur als
+  grauer Hinweis "Noch kein Tablet verbunden". Rot wird es erst, wenn ein Tablet verbunden war
+  und wieder weg ist.
+- Beamer "K.-o.-Baum (geplant)": Vor dem ersten Gruppenspiel stehen statt Namen nur
+  "Gruppe A, Platz 1" usw. (wie in der Turnierleitung).
+- Tablets ab dem Halbfinale: Tablets ohne eigenes Spiel zeigen oben gross den Livestand der
+  laufenden Halbfinals bzw. von Finale und Spiel um Platz 3 (bis zu 2 Spiele, mit Board-Nummer).
+- Tablets nach Turnierende: "Turnier beendet" mit Sieger und Plaetzen 2 und 3, ohne
+  "Naechstes Match"-Knopf. Nach der Gruppenphase: "Gruppenphase beendet - K.-o. startet gleich".
+- Beamer: Steht ein Gegner noch nicht fest, steht dort "Sieger HF 1" bzw. "Verlierer HF 2"
+  statt eines Strichs.
+- Handy-Livestand: Laufende Spiele als kleine Kacheln (Board, Gruppe, Restpunkte, Legs, Punkt =
+  wer wirft), zwei nebeneinander. Gleiche Kacheln auf den Tablets unter "Turnier".
+- Ueberall "Best of 3" statt "Ziel 2 Legs". Freies Tablet im K.-o.: "Auf diesem Board ist gerade
+  kein Spiel". Akku in der Leitung kurz als Batterie-Symbol.
