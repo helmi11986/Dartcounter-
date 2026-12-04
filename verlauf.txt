@@ -3,3 +3,10 @@
 [  16.1 min] Zwischenstand: Spiele 43 Aufnahmen 1254 JS-Fehler 0
 [  31.6 min] Zwischenstand: Spiele 90 Aufnahmen 2503 JS-Fehler 0
 [  47.0 min] Zwischenstand: Spiele 131 Aufnahmen 3505 JS-Fehler 0
+[  47.8 min] Gruppenphase fertig, starte K.-o. Ergebnisse: 132
+[  47.8 min] Boards pro Runde: VF 2,4,6,8 HF 1,2
+[  47.9 min] Vollbild-Livestand auf Board 7 und 8 eingeschaltet
+[  48.3 min] Walk-on: 6 Spieler gezeigt, Beamer-Overlay sichtbar: true, nach Beenden weg: true
+[  60.5 min] Harter Abbruch des Servers, PID 7164
+[  60.5 min] Server wieder da: true nach 5 s
+[  62.6 min] Zwischenstand: Spiele 162 Aufnahmen 4320 JS-Fehler 0
