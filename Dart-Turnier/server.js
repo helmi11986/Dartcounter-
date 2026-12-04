@@ -191,6 +191,30 @@ function readBody(req, max) {
     req.on('error', no);
   });
 }
+function readRaw(req, max) {
+  return new Promise((ok, no) => {
+    let n = 0; const ch = [];
+    req.on('data', d => { n += d.length; if (n > max) { no(new Error('zu gross')); req.destroy(); return; } ch.push(d); });
+    req.on('end', () => ok(Buffer.concat(ch)));
+    req.on('error', no);
+  });
+}
+const WKD = path.join(ROOT, 'walkons'), WKT = { '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.wav': 'audio/wav' };
+const wkSafe = n => String(n || '').replace(/[\\/:*?"<>|\x00-\x1f]/g, '').replace(/^\.+/, '').trim().slice(0, 120);
+function sendAudio(req, res, f) {   // mit Range-Unterstuetzung, damit die Startstelle angesprungen werden kann
+  let st; try { st = fs.statSync(f); } catch (e) { res.writeHead(404); return res.end(); }
+  const ty = WKT[path.extname(f).toLowerCase()] || 'application/octet-stream', size = st.size;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ''));
+  if (m) {
+    let a = m[1] === '' ? size - (+m[2] || 0) : +m[1], b = m[1] !== '' && m[2] !== '' ? +m[2] : size - 1;
+    if (a < 0) a = 0; if (b >= size) b = size - 1;
+    if (a > b) { res.writeHead(416, { 'Content-Range': 'bytes */' + size }); return res.end(); }
+    res.writeHead(206, { 'Content-Type': ty, 'Content-Range': 'bytes ' + a + '-' + b + '/' + size, 'Accept-Ranges': 'bytes', 'Content-Length': b - a + 1, 'Cache-Control': 'no-store' });
+    return fs.createReadStream(f, { start: a, end: b }).pipe(res);
+  }
+  res.writeHead(200, { 'Content-Type': ty, 'Content-Length': size, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store' });
+  fs.createReadStream(f).pipe(res);
+}
 const LOGOF = path.join(DATA, 'logo.png');
 function logoVer() { try { return Math.round(fs.statSync(LOGOF).mtimeMs); } catch (e) { return 0; } }
 function sendLogo(res) {
@@ -254,6 +278,34 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { role });
     }
     if (req.method === 'GET' && p === '/logo') return sendLogo(res);
+    if (req.method === 'GET' && p === '/api/walkons') {   // Liste der vorhandenen Einlauflieder (fuer die Druckliste)
+      if (roleOf(String(req.headers['x-pin'] || '')) !== 'admin') return json(res, 401, { error: 'PIN' });
+      let L = []; try { L = fs.readdirSync(path.join(ROOT, 'walkons')).filter(x => /\.(mp3|m4a|ogg|wav)$/i.test(x)); } catch (e) {}
+      return json(res, 200, { files: L });
+    }
+    if (req.method === 'GET' && p.startsWith('/walkon/')) {   // Einlaufmusik nach Spielername (oder Standard)
+      let n = ''; try { n = decodeURIComponent(p.slice(8)); } catch (e) {}
+      n = wkSafe(n).toLowerCase(); let f = '';
+      try { const all = fs.readdirSync(WKD).filter(x => WKT[path.extname(x).toLowerCase()]), base = x => path.basename(x, path.extname(x)).toLowerCase();
+        const hit = all.find(x => base(x) === n) || (n !== 'standard' && all.find(x => base(x) === 'standard')); if (hit) f = path.join(WKD, hit); } catch (e) {}
+      if (!n || !f) { res.writeHead(404); return res.end(); }
+      return sendAudio(req, res, f);
+    }
+    if (req.method === 'GET' && p.startsWith('/walkonfile/')) {   // Einlaufmusik: genau diese Datei
+      let n = ''; try { n = decodeURIComponent(p.slice(12)); } catch (e) {}
+      n = wkSafe(n); if (!n || !WKT[path.extname(n).toLowerCase()]) { res.writeHead(404); return res.end(); }
+      return sendAudio(req, res, path.join(WKD, n));
+    }
+    if (req.method === 'POST' && p === '/api/walkon-upload') {   // Lied aus der Leitung hochladen
+      if (roleOf(String(req.headers['x-pin'] || '')) !== 'admin') return json(res, 401, { error: 'PIN' });
+      let n = ''; try { n = decodeURIComponent(String(req.headers['x-name'] || '')); } catch (e) {}
+      n = wkSafe(n); if (!n || !WKT[path.extname(n).toLowerCase()]) return json(res, 400, { error: 'Nur MP3, M4A, OGG oder WAV' });
+      let buf; try { buf = await readRaw(req, 40 * 1024 * 1024); } catch (e) { return json(res, 413, { error: 'Datei zu gross (max. 40 MB)' }); }
+      if (buf.length < 100) return json(res, 400, { error: 'Datei leer' });
+      try { fs.mkdirSync(WKD, { recursive: true }); fs.writeFileSync(path.join(WKD, n), buf); } catch (e) { return json(res, 500, { error: 'Speichern fehlgeschlagen' }); }
+      log('Walk-on-Lied hochgeladen: ' + n);
+      return json(res, 200, { ok: true, name: n });
+    }
     if (p === '/api/logo' && (req.method === 'POST' || req.method === 'DELETE')) {
       if (roleOf(String(req.headers['x-pin'] || '')) !== 'admin') return json(res, 401, { error: 'PIN' });
       if (req.method === 'DELETE') { try { fs.unlinkSync(LOGOF); } catch (e) {} return json(res, 200, { ok: true, logo: 0 }); }
@@ -373,7 +425,7 @@ server.listen(cfg.port, '0.0.0.0', () => {
   log('======================================================');
   // Beim ersten Start (von start.bat) die Turnierleitung im Browser oeffnen, PIN gleich mitgeben
   if (process.platform === 'win32' && process.env.DART_OPEN === '1') {
-    try { require('child_process').exec('start "" "http://localhost:' + cfg.port + '/admin?pin=' + encodeURIComponent(cfg.adminPin) + '"'); log(' Turnierleitung wird im Browser geoeffnet ...'); } catch (e) {}
+    try { require('child_process').exec('start "" "http://127.0.0.1:' + cfg.port + '/admin?pin=' + encodeURIComponent(cfg.adminPin) + '"'); log(' Turnierleitung wird im Browser geoeffnet ...'); } catch (e) {}
     if (cfg.beamerAuto !== false) setTimeout(() => openBeamer(false), 2500);
   }
 });
@@ -425,7 +477,7 @@ function openBeamer(immer) {
   const ps1 = path.join(ROOT, 'beamer-oeffnen.ps1');
   if (process.platform !== 'win32' || !fs.existsSync(ps1)) return false;
   try {
-    require('child_process').exec('powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + ps1 + '" -Url "http://localhost:' + cfg.port + '/beamer"' + (immer ? ' -Immer' : ''), { windowsHide: true },
+    require('child_process').exec('powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + ps1 + '" -Url "http://127.0.0.1:' + cfg.port + '/beamer"' + (immer ? ' -Immer' : ''), { windowsHide: true },
       e => { if (e) log('Beamer-Fenster konnte nicht geoeffnet werden:', e.message); });
     if (!immer) log(' Beamer-Ansicht: wird auf dem zweiten Bildschirm geoeffnet (falls angeschlossen).');
     return true;
@@ -444,7 +496,7 @@ function tunnelInfo() {
 // von start.bat neu gestartet wird. So bleibt die Online-Adresse (QR-Codes!) gleich.
 const TF = path.join(DATA, 'tunnel.json'), TLOG = path.join(LOGD, 'cloudflared.log');
 let tPid = 0, tWatch = null;
-function pidAlive(pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
+function pidAlive(pid) { if (!(pid > 0) || pid === process.pid) return false; try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
 function isCloudflared(pid) {
   try {
     if (process.platform === 'win32') return /cloudflared/i.test(require('child_process').execSync('tasklist /FI "PID eq ' + pid + '" /NH', { windowsHide: true }).toString());
@@ -487,20 +539,37 @@ function startTunnel() {
     else log('Online-Livestand-Fehler:', e.message);
   });
   p.unref(); tPid = p.pid;
+  const myPid = p.pid;
   let n = 0;
   const poll = setInterval(() => {
-    if (tState === 'missing') return clearInterval(poll);
+    // Nur fuer den eigenen cloudflared-Prozess zustaendig; wurde inzwischen neu gestartet, aufhoeren
+    if (tState === 'missing' || !myPid || tPid !== myPid) return clearInterval(poll);
     let txt = ''; try { txt = fs.readFileSync(TLOG, 'utf8'); } catch (e) {}
     const m = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/.exec(txt);
     if (m) {
       clearInterval(poll); tunnelUrl = m[0]; tState = 'ok'; tTry = 0;
       try { fs.writeFileSync(TF, JSON.stringify({ pid: tPid, url: tunnelUrl, port: cfg.publicPort, at: Date.now() })); } catch (e) {}
       log('Online-Livestand bereit: ' + tunnelUrl + '/live');
-    } else if (++n > 120) { clearInterval(poll); log('Online-Tunnel: keine Adresse erhalten (Internet?). Neuer Versuch ...'); try { process.kill(tPid); } catch (e) {} }
+    } else if (++n > 120) { clearInterval(poll); log('Online-Tunnel: keine Adresse erhalten (Internet?). Neuer Versuch ...'); if (myPid > 0 && myPid !== process.pid) { try { process.kill(myPid); } catch (e) {} } }
   }, 1000);
   tunnelWatch();
 }
 setTimeout(startTunnel, 1500);
+
+// Energiesparmodus verhindern, solange der Server laeuft (nur Windows, ohne Administratorrechte).
+// Ein kleines PowerShell-Hilfsprogramm meldet "System wird gebraucht" und endet von selbst,
+// sobald dieser Server-Prozess nicht mehr laeuft.
+if (process.platform === 'win32' && cfg.wachHalten !== false) {
+  try {
+    const ps = "$s=Add-Type -PassThru -Name W -Namespace D -MemberDefinition '[DllImport(\"kernel32.dll\")] public static extern uint SetThreadExecutionState(uint f);';" +
+      "$null=$s::SetThreadExecutionState([uint32]2147483651);" +
+      "while(Get-Process -Id " + process.pid + " -ErrorAction SilentlyContinue){Start-Sleep 15};" +
+      "$null=$s::SetThreadExecutionState([uint32]2147483648)";
+    const w = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps], { windowsHide: true, stdio: 'ignore' });
+    w.on('error', () => {}); w.unref();
+    log(' Energiesparmodus und Bildschirmschoner sind aus, solange der Server laeuft.');
+  } catch (e) {}
+}
 
 function bye() { log('Server wird beendet, speichere ...'); dirty = true; saveNow(); process.exit(0); }
 process.on('SIGINT', bye); process.on('SIGTERM', bye);

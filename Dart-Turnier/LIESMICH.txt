@@ -23,7 +23,7 @@ SO EINFACH GEHT'S (ein Klick)
   Alles Noetige ist dabei: Node.js (Ordner "node") und cloudflared (Online-Livestand).
   Nichts installieren. Beim ersten Doppelklick zeigt Windows evtl. "Der Computer wurde
   durch Windows geschuetzt": "Weitere Informationen" > "Trotzdem ausfuehren".
-  Leitung spaeter wieder oeffnen: im Browser localhost:8080/admin eintippen.
+  Leitung spaeter wieder oeffnen: im Browser 127.0.0.1:8080/admin eintippen (oder localhost:8080/admin).
 
 TURNIER STARTEN
   1. Turnier anlegen: Namen eintragen, Modus waehlen, Anzahl Boards einstellen.
@@ -129,7 +129,7 @@ BEAMER: SEITENWECHSEL-TEMPO
 BEAMER-ANSICHT (grosser Livestand fuer Laptop und Beamer)
   - Auf dem Laptop (im selben WLAN wie der Server-PC) im Browser die Adresse
     http://<PC-Adresse>:8080/beamer oeffnen. Auf dem Server-PC selbst geht auch
-    http://localhost:8080/beamer. In der Turnierleitung gibt es dafuer den Knopf
+    http://127.0.0.1:8080/beamer. In der Turnierleitung gibt es dafuer den Knopf
     "Beamer-Ansicht oeffnen".
   - Taste F = Vollbild, Leertaste oder Klick = naechste Seite, Pfeil links/rechts =
     blaettern, P = automatisches Blättern anhalten.
@@ -167,7 +167,8 @@ SICHERUNG UND DATEN
   - Der Turnierstand wird laufend in data\state.json gespeichert und alle 5 Minuten
     zusaetzlich in data\backups\ gesichert. Nach einem Absturz oder Neustart ist
     alles wieder da.
-  - Server beenden: Fenster schliessen (Strg+C). Neuer Start: start.bat.
+  - Server beenden: "stoppen.bat" doppelklicken (beendet Server, Online-Tunnel und Beamer-Fenster).
+    Neuer Start: start.bat.
 
 PINS AENDERN
   In config.json (wird beim ersten Start erzeugt): "adminPin", "boardPin" und "port" (zusaetzlich "publicPort", "tunnel", "publicUrl" fuer den Online-Livestand).
@@ -600,3 +601,79 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
   * "Spieler suchen": Namen tippen -> offene Partie -> Ergebnis direkt eintragen (Papier).
 - Fehler behoben: Halb eingetippte Ergebnisse (Stift-Knopf oder "Spieler suchen") gingen
   verloren, wenn man kurz woanders hinklickte und gleichzeitig an einem Board geworfen wurde.
+- QR-Adresse: Die gewaehlte Netzwerk-Adresse (Boards und Tablets -> "Netzwerk-Adresse des PCs")
+  wird jetzt gespeichert. Ohne Auswahl wird die Ethernet-Adresse (Kabel zum Turnier-Router)
+  vor WLAN bevorzugt.
+- "Achtung"-Kasten: Boards, an denen sich noch nie ein Tablet angemeldet hat, stehen nur als
+  grauer Hinweis "Noch kein Tablet verbunden". Rot wird es erst, wenn ein Tablet verbunden war
+  und wieder weg ist.
+- Beamer "K.-o.-Baum (geplant)": Vor dem ersten Gruppenspiel stehen statt Namen nur
+  "Gruppe A, Platz 1" usw. (wie in der Turnierleitung).
+- Tablets ab dem Halbfinale: Tablets ohne eigenes Spiel zeigen oben gross den Livestand der
+  laufenden Halbfinals bzw. von Finale und Spiel um Platz 3 (bis zu 2 Spiele, mit Board-Nummer).
+- Tablets nach Turnierende: "Turnier beendet" mit Sieger und Plaetzen 2 und 3, ohne
+  "Naechstes Match"-Knopf. Nach der Gruppenphase: "Gruppenphase beendet - K.-o. startet gleich".
+- Beamer: Steht ein Gegner noch nicht fest, steht dort "Sieger HF 1" bzw. "Verlierer HF 2"
+  statt eines Strichs.
+- Handy-Livestand: Laufende Spiele als kleine Kacheln (Board, Gruppe, Restpunkte, Legs, Punkt =
+  wer wirft), zwei nebeneinander. Gleiche Kacheln auf den Tablets unter "Turnier".
+- Ueberall "Best of 3" statt "Ziel 2 Legs". Freies Tablet im K.-o.: "Auf diesem Board ist gerade
+  kein Spiel". Akku in der Leitung kurz als Batterie-Symbol.
+- NEU: Livestand im Vollbild auf ausgewaehlten Tablets (ab Halbfinale). Turnierleitung ->
+  "K.-o. vorbereiten" bzw. K.-o.-Ansicht -> Karte "Livestand im Vollbild": Boards anhaken.
+  Diese Tablets zeigen Halbfinale, Finale und Spiel um Platz 3 gross im Vollbild, solange sie
+  selbst kein Spiel haben (bei eigenem Spiel verschwindet das Vollbild automatisch).
+  "x 2 Min ausblenden" oben rechts blendet es kurz aus. Andere Tablets zeigen nichts davon.
+- Leitung: Laufende Spiele in der Gruppenliste gruen "laeuft auf Board X" mit Stand;
+  doppelte Anzeigen (Fortschritt, Tabellenplatz bei "Spieler suchen") entfernt.
+- Uebersicht aufgeraeumt: Suchfeld oben in der Statusleiste, Board-Kacheln zeigen laufendes
+  oder naechstes Spiel, Warteschlange per Knopf aufklappbar, grauer Hinweis
+  "noch kein Tablet" entfaellt (steht schon bei "Tablets online" und in den Kacheln).
+- NEU: K.-o.-Baum drucken (DIN A4 quer). Turnierleitung -> "K.-o. vorbereiten" (Knopf oben) oder
+  "Einstellungen & Werkzeuge" -> "Drucken und Test". Vor dem K.-o. mit Platzhaltern (A1, B4 ...)
+  zum Ausfuellen von Hand, waehrend des K.-o. mit Namen und Ergebnissen. Im Druckfenster
+  "Querformat" waehlen.
+- Fehler behoben (wichtig): Ohne Internet am PC konnte sich der Server beim wiederholten
+  Neustart des Online-Tunnels unter Windows selbst beenden. Jetzt laeuft der Server stabil
+  weiter, der Tunnel wird nur im Hintergrund neu versucht.
+- NEU: "stoppen.bat" beendet alles vom Dart-Turnier: Server-Fenster, Server, Online-Tunnel
+  (cloudflared laeuft sonst absichtlich weiter, damit die Online-Adresse bei einem Neustart
+  gleich bleibt) und das Beamer-Fenster. Danach laesst sich der Ordner loeschen oder
+  verschieben. Der Turnierstand bleibt gespeichert (Ordner "data").
+- NEU: Neue Version einspielen, ohne Daten zu verlieren:
+  1. Neue Zip NEBEN den alten Ordner entpacken (z.B. als "Dart-Turnier-neu").
+  2. Im NEUEN Ordner "daten-uebernehmen.bat" doppelklicken (oder den alten Ordner darauf ziehen).
+     Sie beendet den alten Server und kopiert Turnierstand, Sicherungen, Logo,
+     Walk-on-Lieder und Einstellungen (PINs, Ports) in den neuen Ordner.
+  3. Im neuen Ordner "start.bat" starten. Alten Ordner danach loeschen.
+- NEU: Solange der Server laeuft, gehen PC und Bildschirm (Beamer) nicht in den
+  Energiesparmodus. Abschalten: in config.json "wachHalten": false eintragen.
+- Tipp fuer den Turniertag: Windows-Einstellungen -> Windows Update -> "Updates fuer 1 Woche
+  aussetzen", damit der PC nicht mitten im Turnier neu startet.
+- NEU: Walk-on auf Beamer/TV. Turnierleitung -> K.-o.-Ansicht (oder "K.-o. vorbereiten", sobald
+  die Gruppenphase fertig ist) -> Karte "Walk-on auf Beamer/TV". Alle Qualifizierten stehen in der
+  Reihenfolge der Spiele da. Anklicken (oder "Naechster") = der Spieler laeuft auf dem Beamer
+  mit Animation, Gruppenplatz, Bilanz, Durchschnitt, hoechstem Finish, 180ern und seinem
+  Gegner ein. "Walk-on beenden" = zurueck zur normalen Beamer-Ansicht.
+  Musik (optional): MP3 mit dem Spielernamen in den Ordner "walkons" legen, z.B.
+  "Max Mustermann.mp3". "Standard.mp3" gilt fuer alle ohne eigenes Lied. Die Musik wird nach
+  40 Sekunden ausgeblendet. Ton kommt aus dem Beamer-PC (Lautsprecher/Anlage anschliessen).
+- NEU: Walk-on-Reihenfolge drucken: Karte "Walk-on auf Beamer/TV" -> "Reihenfolge drucken".
+  Liste mit Nr., Spiel, Platz, Spieler, Gegner, Infos fuer die Ansage (Gruppenplatz, Durchschnitt,
+  hoechstes Finish, 180er), ob ein Lied im Ordner "walkons" liegt, und Kaestchen zum Abhaken.
+- NEU: Walk-on-Lieder zuordnen: Reiter "Spieler" -> Karte "Walk-on-Lieder".
+  "Lieder hochladen ..." (MP3/M4A/OGG/WAV, beliebiger Name, landen im Ordner "walkons"),
+  dann pro Spieler ein Lied waehlen, "Start" = ab welcher Stelle (z.B. 0:45 fuer den Refrain),
+  Abspielknopf = 20 Sekunden probehoeren. "automatisch" = Lied mit dem Spielernamen, sonst
+  "Standard". "ohne Musik" ist auch moeglich. Die Zuordnung wird mit dem Turnier gespeichert.
+  Die Walk-on-Druckliste zeigt das zugeordnete Lied mit Startstelle.
+- Leitungs-App ab Version 1.5: Dateien auswaehlen (Excel-Import, Walk-on-Lieder, Logo, Sicherung
+  laden), "Sicherung herunterladen" (landet im Ordner Download des Tablets) und Drucken (ueber den
+  Android-Druckdienst) funktionieren jetzt auch in der App. Aeltere App-Versionen: diese Dinge
+  bitte am PC im Browser erledigen.
+- Gedruckter K.-o.-Baum: Spielnummern an der ersten Runde ("Spiel 1" ...), passend zur
+  Walk-on-Reihenfolge.
+- K.-o.-Boards jetzt an EINER Stelle: Karte "Boards im K.-o." (Reiter "K.-o. vorbereiten" bzw.
+  K.-o.-Ansicht). Oben "Alle Runden" setzt ein Board ueberall auf einmal, pro Runde gibt es
+  "alle" und "wie davor". Gruener Punkt = Tablet verbunden; Warnung, wenn ein eingeplantes
+  Board kein Tablet hat.

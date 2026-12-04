@@ -10,7 +10,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 215
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Node.js und cloudflared aus dem Zweig node-build holen
         shell: bash
         run: |

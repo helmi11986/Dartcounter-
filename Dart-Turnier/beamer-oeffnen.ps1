@@ -1,7 +1,7 @@
 # Oeffnet die Beamer-Ansicht im Vollbild auf dem zweiten Bildschirm (Beamer).
 # Wird von server.js beim Start aufgerufen. Ohne zweiten Bildschirm passiert nichts.
 # Beenden der Beamer-Ansicht: auf dem Beamer Alt+F4 druecken.
-param([string]$Url = 'http://localhost:8080/beamer', [switch]$Immer)
+param([string]$Url = 'http://127.0.0.1:8080/beamer', [switch]$Immer)
 
 Add-Type -AssemblyName System.Windows.Forms
 $s = [System.Windows.Forms.Screen]::AllScreens | Where-Object { -not $_.Primary } | Select-Object -First 1
