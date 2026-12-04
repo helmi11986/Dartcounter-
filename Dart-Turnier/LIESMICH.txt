@@ -691,6 +691,4 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
     Spitzname, Verein. Zuordnung ueber den Namen (wie in der Turnierliste, Gross/klein egal).
   * Walk-on-Karte: Auswahl der Runde (Achtelfinale ... Finale + Spiel um Platz 3).
   * "Ausblenden" blendet die Musik in 3 Sekunden aus.
-  * Option "Paarung automatisch": Spieler 1 mit Lied, nach 20/30/45/60 s Spieler 2, dann
-    "GAME ON" mit beiden Namen.
   * Spitzname und Verein erscheinen beim Walk-on und auf der Druckliste.
