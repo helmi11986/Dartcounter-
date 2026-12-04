@@ -46,6 +46,8 @@ public class MainActivity extends Activity {
     private AlertDialog curDlg;
     private EditText curHost, curBoard, curPin;
     private boolean scanning = false;
+    private android.webkit.ValueCallback<Uri[]> fileCb = null;
+    private static final int REQ_FILE = 4711;
     private static final int REQ_CAM = 4711;
 
     @Override
@@ -101,6 +103,28 @@ public class MainActivity extends Activity {
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setUserAgentString(s.getUserAgentString() + " DartTurnierApp/" + BuildConfig.MODE);
         web.addJavascriptInterface(new AppBridge(), "DartApp");
+        // Dateiauswahl fuer <input type=file> (Excel-Import, Walk-on-Lieder, Logo, Sicherung laden)
+        web.setWebChromeClient(new android.webkit.WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, android.webkit.ValueCallback<Uri[]> cb, FileChooserParams fp) {
+                if (fileCb != null) { try { fileCb.onReceiveValue(null); } catch (Exception ignored) { } }
+                fileCb = cb;
+                try {
+                    Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("*/*");
+                    if (fp != null && fp.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    scanning = true;
+                    if (BuildConfig.MODE == 0 && android.os.Build.VERSION.SDK_INT >= 21) { try { stopLockTask(); } catch (Exception ignored) { } }
+                    startActivityForResult(Intent.createChooser(i, "Datei auswaehlen"), REQ_FILE);
+                    return true;
+                } catch (Exception e) {
+                    scanning = false; fileCb = null;
+                    Toast.makeText(MainActivity.this, "Keine Dateiauswahl auf diesem Geraet gefunden.", Toast.LENGTH_LONG).show();
+                    return false;
+                }
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
@@ -204,6 +228,44 @@ public class MainActivity extends Activity {
 
     // Akkustand fuer die Turnierleitung (Chrome gibt ihn ueber HTTP nicht heraus)
     public class AppBridge {
+        // Drucken (KO-Baum, Spielplan, Walk-on-Liste) ueber den Android-Druckdienst
+        @android.webkit.JavascriptInterface
+        public void print(final String title) {
+            runOnUiThread(() -> {
+                try {
+                    String n = (title == null || title.trim().isEmpty()) ? "Dart-Turnier" : title.trim();
+                    android.print.PrintManager pm = (android.print.PrintManager) getSystemService(Context.PRINT_SERVICE);
+                    pm.print(n, web.createPrintDocumentAdapter(n), new android.print.PrintAttributes.Builder().build());
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Drucken nicht moeglich: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+        // Datei im Download-Ordner speichern (z.B. Sicherung herunterladen)
+        @android.webkit.JavascriptInterface
+        public String saveFile(String name, String mime, String b64) {
+            try {
+                byte[] data = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                String n = (name == null ? "datei" : name).replaceAll("[\\\\/:*?\"<>|]", "_");
+                if (android.os.Build.VERSION.SDK_INT >= 29) {
+                    android.content.ContentValues cv = new android.content.ContentValues();
+                    cv.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, n);
+                    cv.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime == null || mime.isEmpty() ? "application/octet-stream" : mime);
+                    cv.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS);
+                    Uri u = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    if (u == null) return "FEHLER";
+                    try (java.io.OutputStream o = getContentResolver().openOutputStream(u)) { o.write(data); }
+                    return "Gespeichert im Ordner Download: " + n;
+                } else {
+                    java.io.File d = getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS);
+                    if (d == null) return "FEHLER";
+                    d.mkdirs();
+                    java.io.File f = new java.io.File(d, n);
+                    try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { o.write(data); }
+                    return "Gespeichert: " + f.getAbsolutePath();
+                }
+            } catch (Exception e) { return "FEHLER: " + e.getMessage(); }
+        }
         @android.webkit.JavascriptInterface
         public String battery() {
             try {
@@ -278,6 +340,18 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         scanning = false;
+        if (req == REQ_FILE) {
+            Uri[] out = null;
+            if (res == RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    int n = data.getClipData().getItemCount(); out = new Uri[n];
+                    for (int k = 0; k < n; k++) out[k] = data.getClipData().getItemAt(k).getUri();
+                } else if (data.getData() != null) out = new Uri[]{data.getData()};
+            }
+            if (fileCb != null) { try { fileCb.onReceiveValue(out); } catch (Exception ignored) { } }
+            fileCb = null;
+            return;
+        }
         IntentResult r = IntentIntegrator.parseActivityResult(req, res, data);
         if (r == null) { super.onActivityResult(req, res, data); return; }
         String txt = r.getContents();
