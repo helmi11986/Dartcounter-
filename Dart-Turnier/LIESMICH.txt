@@ -694,3 +694,8 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
   * Spitzname und Verein erscheinen beim Walk-on und auf der Druckliste.
 - Spielerprofile vorab: Die Namen aus der Anmeldeliste (eingetippt oder aus Excel geladen)
   erscheinen automatisch in "Spielerprofile & Walk-on-Lieder" - einfach Lieder zuordnen.
+- Walk-on: Knopf "Abspielen" spielt das Lied des gezeigten Spielers von vorn (ab Startstelle),
+  auch nach "Ausblenden" oder "Stumm". Der Ton-Knopf heisst jetzt "Stumm" / "Ton an".
+  Die Runde springt von selbst weiter, sobald alle Spiele der Runde laufen oder fertig sind.
+- K.-o.-Ansicht aufgeraeumt: "Paarungen aendern" verschwindet nach dem K.-o.-Start, die
+  Tablet-Warnung steht in einer Zeile, und bei startbereiten Spielen steht das Board dabei.
