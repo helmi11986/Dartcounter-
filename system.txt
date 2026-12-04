@@ -1,0 +1,2 @@
+Windows: Microsoft Windows Server 2025 Datacenter
+Firewall-Regel vorher: False

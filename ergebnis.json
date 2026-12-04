@@ -1,0 +1,87 @@
+[
+  {
+    "name": "Leitung angemeldet",
+    "pass": true,
+    "info": ""
+  },
+  {
+    "name": "Turnier angelegt",
+    "pass": true,
+    "info": "24"
+  },
+  {
+    "name": "4 Spiele live",
+    "pass": true,
+    "info": "4"
+  },
+  {
+    "name": "4 Tablet-Ergebnisse angekommen",
+    "pass": true,
+    "info": "4"
+  },
+  {
+    "name": "K.-o. gestartet",
+    "pass": true,
+    "info": ""
+  },
+  {
+    "name": "Online-Adresse vor dem Absturz",
+    "pass": true,
+    "info": "https://induced-burton-initiatives-greatest.trycloudflare.com"
+  },
+  {
+    "name": "Server hart beendet (PID 3352)",
+    "pass": true,
+    "info": ""
+  },
+  {
+    "name": "Tablet zeigt Verbindungsabbruch",
+    "pass": true,
+    "info": ""
+  },
+  {
+    "name": "start.bat hat den Server neu gestartet",
+    "pass": true,
+    "info": ""
+  },
+  {
+    "name": "Online-Adresse nach dem Neustart gleich",
+    "pass": true,
+    "info": "https://induced-burton-initiatives-greatest.trycloudflare.com"
+  },
+  {
+    "name": "Online-Livestand nach dem Neustart aus dem Internet erreichbar",
+    "pass": true,
+    "info": ""
+  },
+  {
+    "name": "Ergebnisse nach Neustart vollständig",
+    "pass": true,
+    "info": "64 -> 64"
+  },
+  {
+    "name": "Tablet wieder verbunden, Postausgang leer",
+    "pass": true,
+    "info": "{\"pend\":0,\"conn\":true}"
+  },
+  {
+    "name": "Halbfinale-Stand auf dem Server inkl. Wurf während Ausfall",
+    "pass": true,
+    "info": "261/356"
+  },
+  {
+    "name": "Tablet nach Neu-Laden wieder im Spiel",
+    "pass": true,
+    "info": ""
+  },
+  {
+    "name": "Turnier bis zum Sieger durchgespielt",
+    "pass": true,
+    "info": "Spieler 19"
+  },
+  {
+    "name": "Keine JavaScript-Fehler",
+    "pass": true,
+    "info": ""
+  }
+]

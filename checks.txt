@@ -1,0 +1,74 @@
+Server erreichbar: True (nach 3 s)
+Node-Version (mitgeliefert): v26.13.1
+Firewall-Regel angelegt: True
+Browser mit Turnierleitung geoeffnet: True msedge.exe
+Leitungs-Adressen: http://10.1.0.147:8080, http://172.26.144.1:8080
+Online-Adresse (Tunnel): https://induced-burton-initiatives-greatest.trycloudflare.com
+Online-Livestand aus dem Internet erreichbar: True
+Oeffentlicher Livestand lokal (Port 8081): 200
+Energiesparmodus verhindert (powercfg /requests, nach 3 s):
+DISPLAY:
+[PROCESS] \Device\HarddiskVolume3\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+
+SYSTEM:
+[PROCESS] \Device\HarddiskVolume3\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+
+AWAYMODE:
+None.
+
+EXECUTION:
+None.
+
+PERFBOOST:
+None.
+
+ACTIVELOCKSCREEN:
+None.
+
+
+Beamer automatisch (ohne zweiten Bildschirm soll nichts aufgehen): 0 Kiosk-Prozesse
+Knopf 'Beamer-Ansicht oeffnen' am PC -> gestartet: True
+Beamer-Vollbildfenster laeuft: True chrome.exe
+Bildschirm: 1024x768
+Beende Server, Online-Tunnel und Beamer-Fenster ...
+
+Beende cmd.exe (PID 7932)
+Beende cloudflared.exe (PID 8784)
+Beende node.exe (PID 7776)
+
+Fertig: Alles vom Dart-Turnier ist beendet. Der Turnierstand ist gespeichert.
+Der Ordner kann jetzt verschoben oder geloescht werden.
+
+Press any key to continue . . . 
+Noch laufende Prozesse aus dem Ordner: 0 
+Server nach stoppen.bat noch erreichbar: False
+Server 8 s spaeter wieder da (start.bat-Schleife?): False
+Ordner frei (umbenennbar): True
+Wach-Anforderung nach stoppen.bat weg: True
+Gefundene alte Dart-Turnier-Ordner (neuester zuerst):
+  1) D:\a\Dartcounter-\Dartcounter-\Dart-Turnier   (Turnierstand vom 04.12.2026 20:00)
+
+Nummer eingeben und Enter druecken (Enter allein = 1, 0 = abbrechen): 
+Alter Ordner: D:\a\Dartcounter-\Dartcounter-\Dart-Turnier
+Neuer Ordner: D:\a\Dartcounter-\Dartcounter-\Dart-Neu
+
+Beende alte und neue Server, damit nichts mehr in die Dateien schreibt ...
+Walk-on-Lieder uebernommen.
+
+Fertig: Turnierstand vom 04.12.2026 20:00 uebernommen.
+Einstellungen (PINs, Ports) uebernommen - die Tablets brauchen keine neue Einrichtung.
+
+Jetzt im NEUEN Ordner "start.bat" doppelklicken. Den alten Ordner kannst du danach loeschen.
+
+Press any key to continue . . . 
+Turnierstand identisch uebernommen: True
+Einstellungen (PIN) uebernommen: True
+Wartezeit neuer Server: 1 s, letzter Fehler: 
+4.12.2026, 20:01:02  Turnierstand geladen aus state.json
+4.12.2026, 20:01:02  ======================================================
+4.12.2026, 20:01:02   Dart-Turnier-Server laeuft auf Port 8080
+4.12.2026, 20:01:02    Adresse (Ethernet 3):  http://10.1.0.147:8080
+4.12.2026, 20:01:02    Adresse (vEthernet (nat)):  http://172.26.144.1:8080
+4.12.2026, 20:01:02   Turnierleitung:  http://10.1.0.147:8080/admin   PIN 111111
+Neuer Server gestartet: True, Turnierstand geladen: True
+Leitungs-PIN 111111 im neuen Ordner gueltig: True
