@@ -699,3 +699,5 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
   Die Runde springt von selbst weiter, sobald alle Spiele der Runde laufen oder fertig sind.
 - K.-o.-Ansicht aufgeraeumt: "Paarungen aendern" verschwindet nach dem K.-o.-Start, die
   Tablet-Warnung steht in einer Zeile, und bei startbereiten Spielen steht das Board dabei.
+- Walk-on: In der Leitung steht beim gerade gezeigten Spieler der Songtitel ("Musik: ♪ ...").
+  Nur fuer dich - auf dem Beamer erscheint er nicht.
