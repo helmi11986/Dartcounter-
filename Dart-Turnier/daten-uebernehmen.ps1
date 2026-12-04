@@ -42,8 +42,8 @@ Write-Host "Alter Ordner: $Alt"
 Write-Host "Neuer Ordner: $neu"
 Write-Host ''
 Write-Host 'Beende alte und neue Server, damit nichts mehr in die Dateien schreibt ...'
-& (Join-Path $neu 'stoppen.ps1') -Dir $Alt | Out-Null
-& (Join-Path $neu 'stoppen.ps1') -Dir $neu | Out-Null
+& (Join-Path $neu 'stoppen.ps1') -Dir $Alt *> $null
+& (Join-Path $neu 'stoppen.ps1') -Dir $neu *> $null
 Start-Sleep -Seconds 1
 $ziel = Join-Path $neu 'data'
 if ((Test-Path $ziel) -and (Get-ChildItem $ziel -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -like '*.json' })) {
