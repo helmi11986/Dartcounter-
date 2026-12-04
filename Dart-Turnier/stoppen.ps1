@@ -11,6 +11,9 @@ foreach ($pt in $ports) { if ($pt) { $serverPids += @(Get-NetTCPConnection -Loca
 
 $alle = @(Get-CimInstance Win32_Process)
 $fenster = @($alle | Where-Object { $_.Name -eq 'cmd.exe' -and $_.CommandLine -like '*start.bat*' -and $_.CommandLine -like "*$dir*" })
+# Auch das Fenster finden, aus dem der Server gestartet wurde (Elternprozess von node)
+$nodes = @($alle | Where-Object { $_.Name -match '^node' -and (($serverPids -contains $_.ProcessId) -or ($_.ExecutablePath -like "$dir\*")) })
+foreach ($n in $nodes) { $par = $alle | Where-Object { $_.ProcessId -eq $n.ParentProcessId -and $_.Name -eq 'cmd.exe' }; if ($par -and ($fenster.ProcessId -notcontains $par.ProcessId)) { $fenster += $par } }
 $rest = @($alle | Where-Object {
   ($_.ExecutablePath -and $_.ExecutablePath -like "$dir\*") -or
   ($_.CommandLine -and $_.CommandLine -like "*$dir\data\beamer-browser*") -or
