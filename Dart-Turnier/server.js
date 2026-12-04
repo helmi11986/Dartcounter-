@@ -425,7 +425,7 @@ server.listen(cfg.port, '0.0.0.0', () => {
   log('======================================================');
   // Beim ersten Start (von start.bat) die Turnierleitung im Browser oeffnen, PIN gleich mitgeben
   if (process.platform === 'win32' && process.env.DART_OPEN === '1') {
-    try { require('child_process').exec('start "" "http://localhost:' + cfg.port + '/admin?pin=' + encodeURIComponent(cfg.adminPin) + '"'); log(' Turnierleitung wird im Browser geoeffnet ...'); } catch (e) {}
+    try { require('child_process').exec('start "" "http://127.0.0.1:' + cfg.port + '/admin?pin=' + encodeURIComponent(cfg.adminPin) + '"'); log(' Turnierleitung wird im Browser geoeffnet ...'); } catch (e) {}
     if (cfg.beamerAuto !== false) setTimeout(() => openBeamer(false), 2500);
   }
 });
@@ -477,7 +477,7 @@ function openBeamer(immer) {
   const ps1 = path.join(ROOT, 'beamer-oeffnen.ps1');
   if (process.platform !== 'win32' || !fs.existsSync(ps1)) return false;
   try {
-    require('child_process').exec('powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + ps1 + '" -Url "http://localhost:' + cfg.port + '/beamer"' + (immer ? ' -Immer' : ''), { windowsHide: true },
+    require('child_process').exec('powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + ps1 + '" -Url "http://127.0.0.1:' + cfg.port + '/beamer"' + (immer ? ' -Immer' : ''), { windowsHide: true },
       e => { if (e) log('Beamer-Fenster konnte nicht geoeffnet werden:', e.message); });
     if (!immer) log(' Beamer-Ansicht: wird auf dem zweiten Bildschirm geoeffnet (falls angeschlossen).');
     return true;

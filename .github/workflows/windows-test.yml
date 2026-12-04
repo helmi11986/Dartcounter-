@@ -41,7 +41,7 @@ jobs:
           "Node-Version (mitgeliefert): $(& Dart-Turnier\node\node.exe -v)" | Tee-Object -Append $o
           "Firewall-Regel angelegt: $([bool](Get-NetFirewallRule -DisplayName 'Dart-Turnier' -ErrorAction SilentlyContinue))" | Tee-Object -Append $o
           Start-Sleep 5
-          $br = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'localhost:8080/admin' }
+          $br = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match '(localhost|127.0.0.1):8080/admin' }
           "Browser mit Turnierleitung geoeffnet: $([bool]$br) $($br.Name -join ',')" | Tee-Object -Append $o
           $h=@{'x-pin'='111111'}
           $i0 = Invoke-RestMethod -Headers $h http://localhost:8080/api/info

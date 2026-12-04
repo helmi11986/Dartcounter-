@@ -23,7 +23,7 @@ SO EINFACH GEHT'S (ein Klick)
   Alles Noetige ist dabei: Node.js (Ordner "node") und cloudflared (Online-Livestand).
   Nichts installieren. Beim ersten Doppelklick zeigt Windows evtl. "Der Computer wurde
   durch Windows geschuetzt": "Weitere Informationen" > "Trotzdem ausfuehren".
-  Leitung spaeter wieder oeffnen: im Browser localhost:8080/admin eintippen.
+  Leitung spaeter wieder oeffnen: im Browser 127.0.0.1:8080/admin eintippen (oder localhost:8080/admin).
 
 TURNIER STARTEN
   1. Turnier anlegen: Namen eintragen, Modus waehlen, Anzahl Boards einstellen.
@@ -129,7 +129,7 @@ BEAMER: SEITENWECHSEL-TEMPO
 BEAMER-ANSICHT (grosser Livestand fuer Laptop und Beamer)
   - Auf dem Laptop (im selben WLAN wie der Server-PC) im Browser die Adresse
     http://<PC-Adresse>:8080/beamer oeffnen. Auf dem Server-PC selbst geht auch
-    http://localhost:8080/beamer. In der Turnierleitung gibt es dafuer den Knopf
+    http://127.0.0.1:8080/beamer. In der Turnierleitung gibt es dafuer den Knopf
     "Beamer-Ansicht oeffnen".
   - Taste F = Vollbild, Leertaste oder Klick = naechste Seite, Pfeil links/rechts =
     blaettern, P = automatisches Blättern anhalten.
