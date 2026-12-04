@@ -1,15 +1,15 @@
 {
-  "minute": 31.6,
+  "minute": 47,
   "final": false,
   "stopReason": "",
-  "turns": 2503,
-  "games": 90,
+  "turns": 3505,
+  "games": 131,
   "errors": [],
   "spec": {
-    "req": 25373,
-    "ok": 25373,
-    "n304": 0,
+    "req": 38043,
+    "ok": 37903,
+    "n304": 140,
     "fail": 0,
-    "mb": 316.5
+    "mb": 572.7
   }
 }
