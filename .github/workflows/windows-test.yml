@@ -50,8 +50,8 @@ jobs:
           "Online-Adresse (Tunnel): $pub" | Tee-Object -Append $o
           if($pub){ $tok=$false; for($i=0;$i -lt 30 -and -not $tok;$i++){ Start-Sleep 3; try { $s=Invoke-WebRequest -UseBasicParsing "$pub/api/snapshot" -TimeoutSec 8; $tok=$s.StatusCode -eq 200 } catch {} }; "Online-Livestand aus dem Internet erreichbar: $tok" | Tee-Object -Append $o }
           "Oeffentlicher Livestand lokal (Port 8081): $((Invoke-WebRequest -UseBasicParsing http://localhost:8081/api/snapshot).StatusCode)" | Tee-Object -Append $o
-          $req = (powercfg /requests | Out-String)
-          "Energiesparmodus verhindert (powercfg /requests):" | Tee-Object -Append $o
+          $req=''; for($i=0;$i -lt 20 -and $req -notmatch 'powershell';$i++){ $req = (powercfg /requests | Out-String); if($req -notmatch 'powershell'){ Start-Sleep 3 } }
+          "Energiesparmodus verhindert (powercfg /requests, nach $(3*$i) s):" | Tee-Object -Append $o
           $req | Tee-Object -Append $o
           if ($req -notmatch 'powershell') { "FEHLER: keine Wach-Anforderung gefunden" | Tee-Object -Append $o; exit 1 }
       - name: Pruefen - Beamer-Fenster (Vollbild, Testrechner hat nur einen Bildschirm)

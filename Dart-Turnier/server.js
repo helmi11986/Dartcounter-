@@ -557,19 +557,30 @@ function startTunnel() {
 setTimeout(startTunnel, 1500);
 
 // Energiesparmodus verhindern, solange der Server laeuft (nur Windows, ohne Administratorrechte).
-// Ein kleines PowerShell-Hilfsprogramm meldet "System wird gebraucht" und endet von selbst,
-// sobald dieser Server-Prozess nicht mehr laeuft.
-if (process.platform === 'win32' && cfg.wachHalten !== false) {
+// Ein kleines PowerShell-Hilfsprogramm (data\wach.ps1) meldet alle 30 s "System und Bildschirm
+// werden gebraucht" und endet von selbst, sobald dieser Server-Prozess nicht mehr laeuft.
+// Faellt es aus, startet der Server es nach einer Minute neu.
+let wachOk = false, wachFehl = 0;
+function wachStart() {
   try {
-    const ps = "$s=Add-Type -PassThru -Name W -Namespace D -MemberDefinition '[DllImport(\"kernel32.dll\")] public static extern uint SetThreadExecutionState(uint f);';" +
-      "$null=$s::SetThreadExecutionState([uint32]2147483651);" +
-      "while(Get-Process -Id " + process.pid + " -ErrorAction SilentlyContinue){Start-Sleep 15};" +
-      "$null=$s::SetThreadExecutionState([uint32]2147483648)";
-    const w = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps], { windowsHide: true, stdio: 'ignore' });
-    w.on('error', () => {}); w.unref();
-    log(' Energiesparmodus und Bildschirmschoner sind aus, solange der Server laeuft.');
-  } catch (e) {}
+    const f = path.join(DATA, 'wach.ps1');
+    fs.writeFileSync(f, [
+      'param([int]$P)',
+      '$s = Add-Type -PassThru -Name W -Namespace D -MemberDefinition \'[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint f);\'',
+      'while (Get-Process -Id $P -ErrorAction SilentlyContinue) {',
+      '  $null = $s::SetThreadExecutionState([uint32]2147483651)',
+      '  [Console]::Out.WriteLine("WACH"); [Console]::Out.Flush()',
+      '  Start-Sleep -Seconds 30',
+      '}',
+      '$null = $s::SetThreadExecutionState([uint32]2147483648)'
+    ].join('\r\n'));
+    const w = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', f, '-P', String(process.pid)], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+    w.stdout.on('data', d => { if (!wachOk && String(d).includes('WACH')) { wachOk = true; log(' Energiesparmodus und Bildschirmschoner sind aus, solange der Server laeuft.'); } });
+    const neu = () => { if (wachOk) log('Energiesparmodus-Sperre unterbrochen, starte sie neu ...'); wachOk = false; if (++wachFehl === 3) log('ACHTUNG: Energiesparmodus-Sperre klappt nicht. Bitte in Windows den Energiesparmodus fuer den Turniertag ausschalten.'); setTimeout(wachStart, 60000); };
+    w.on('error', neu); w.on('exit', neu);
+  } catch (e) { }
 }
+if (process.platform === 'win32' && cfg.wachHalten !== false) wachStart();
 
 function bye() { log('Server wird beendet, speichere ...'); dirty = true; saveNow(); process.exit(0); }
 process.on('SIGINT', bye); process.on('SIGTERM', bye);
