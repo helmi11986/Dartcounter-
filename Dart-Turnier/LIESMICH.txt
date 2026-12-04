@@ -684,3 +684,13 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
 - Walk-on: Waehrend ein Walk-on laeuft, gibt es in der Walk-on-Karte "Musik aus/an", "Leiser",
   "Lauter" und "laenger laufen lassen" (dann wird nicht nach 40 Sekunden ausgeblendet).
   Lautstaerke und "laenger" gelten auch fuer die naechsten Spieler.
+- Walk-on erweitert:
+  * Spielerprofile & Walk-on-Lieder gelten fuer ALLE Turniere und lassen sich schon vor dem
+    Turnier einrichten: ohne Turnier unten auf der Startseite "Spielerprofile & Walk-on-Lieder
+    (vorab einrichten)", sonst Reiter "Spieler". Namen hinzufuegen, Lied, Startstelle,
+    Spitzname, Verein. Zuordnung ueber den Namen (wie in der Turnierliste, Gross/klein egal).
+  * Walk-on-Karte: Auswahl der Runde (Achtelfinale ... Finale + Spiel um Platz 3).
+  * "Ausblenden" blendet die Musik in 3 Sekunden aus.
+  * Option "Paarung automatisch": Spieler 1 mit Lied, nach 20/30/45/60 s Spieler 2, dann
+    "GAME ON" mit beiden Namen.
+  * Spitzname und Verein erscheinen beim Walk-on und auf der Druckliste.
