@@ -677,3 +677,7 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
   K.-o.-Ansicht). Oben "Alle Runden" setzt ein Board ueberall auf einmal, pro Runde gibt es
   "alle" und "wie davor". Gruener Punkt = Tablet verbunden; Warnung, wenn ein eingeplantes
   Board kein Tablet hat.
+- NEU: Beamer-Seiten auswaehlen: "Einstellungen & Werkzeuge" (unter "Beamer-Ansicht oeffnen")
+  oder K.-o.-Ansicht -> Karte "Beamer-Seiten". Haekchen = Seite laeuft mit. Schnellknoepfe
+  "Alle", "Nur Livestand + Siegerehrung", "Livestand + Baum". Gibt es gerade keine der
+  angehakten Seiten, zeigt der Beamer voruebergehend alle.

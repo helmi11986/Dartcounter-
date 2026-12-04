@@ -520,7 +520,7 @@ function adminPanel(t){
  <label>Boards im Turnier</label><input type='number' min='1' max='8' inputmode='numeric' value='${n}' ${started?'disabled':''} onchange='setBoards(this.value)'>
  ${t&&t.groups?`<label>Boards im K.-o.-System</label><div class='mut' style='font-size:13px;margin:2px 0 6px'>Jetzt an einer Stelle: ${t.rounds?'K.-o.-Ansicht':'Reiter „K.-o. vorbereiten“'} → Karte „Boards im K.-o.“ <button class='b s sm' style='width:auto' onclick='S.at="live";S.tv=${t.rounds?'"k"':'"p"'};render()'>Öffnen</button></div>`:''}
  ${t&&t.groups&&t.mode==='gk'?`<label style='display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px'><input type='checkbox' style='width:auto' ${t.help===false?'':'checked'} onchange='setHelp(this.checked)'> Freie Boards helfen aus (Restpartien anderer Gruppen)</label>`:''}
- <div class='sp'></div><button class='b s' onclick='S.tab="print";render()'>Board-Zettel drucken (QR-Codes)</button><div class='sp'></div><button class='b s' onclick="openBeamer()">Beamer-Ansicht öffnen (großer Livestand)</button><div class='mut' style='font-size:12px;margin-top:4px'>Am Turnier-PC öffnet sie sich im Vollbild auf dem Beamer (zweiter Bildschirm). Schließen: auf dem Beamer Alt+F4.</div></div>
+ <div class='sp'></div><button class='b s' onclick='S.tab="print";render()'>Board-Zettel drucken (QR-Codes)</button><div class='sp'></div><button class='b s' onclick="openBeamer()">Beamer-Ansicht öffnen (großer Livestand)</button><div class='mut' style='font-size:12px;margin-top:4px'>Am Turnier-PC öffnet sie sich im Vollbild auf dem Beamer (zweiter Bildschirm). Schließen: auf dem Beamer Alt+F4.</div></div>${t?bmPagesCard(t):''}
  <div class='card'><b>Zuschauer</b> <span class='mut'>· ${pr.viewers||0} verbunden</span>${pu?`<div class='mut' style='font-size:13px;margin-top:4px'>Online-Livestand (Mobilnetz oder WLAN)</div>${img(pu)}<div class='mut' style='font-size:12px;word-break:break-all;text-align:center'>${esc(pu)}</div><div class='mut' style='font-size:12px;margin-top:8px;word-break:break-all'>Nur im WLAN: ${esc(su)}</div>`:`<div class='mut' style='font-size:13px;margin-top:4px'>Livestand nur im WLAN. ${esc(I.tunnelInfo||'')}</div>${img(su)}<div class='mut' style='font-size:12px;word-break:break-all;text-align:center'>${esc(su)}</div>`}</div>`}
 function dqCard(t){if(!t||!t.players||drawing(t))return '';const dq=t.dq||[],sel=S.dqSel,ok=Number.isInteger(sel)&&!dq.includes(sel);
  const opts=t.players.map((n,i)=>({n,i})).filter(x=>!dq.includes(x.i)).sort((a,b)=>a.n.localeCompare(b.n,'de'));
@@ -909,7 +909,7 @@ function koView(t,rev){
   if(d===0&&t.p3&&rev&&(typeof t.p3.a==='number'||typeof t.p3.b==='number'))h=h.replace(/(<h2>Finale)/,`<h2>Spiel um Platz 3 <span class="mut" style="font-size:13px;font-weight:400">· ${lgR(t,-1)} Legs zum Sieg</span></h2><div class="card">${row(t,t.p3,{t:'k',r:-1,m:0})}</div>$1`);
   if(d===0&&t.p3&&!rev)h+=`<h2>Spiel um Platz 3 <span class="mut" style="font-size:13px;font-weight:400">· ${lgR(t,-1)} Legs zum Sieg</span></h2><div class="card">${row(t,t.p3,{t:'k',r:-1,m:0})}</div>`});
   if(ROLE==='admin')h+=swapCard(t);
- if(ROLE==='admin')h+=wkCard(t)+koLegsCard(t)+koBoardsCard(t)+lvCard(t);
+ if(ROLE==='admin')h+=wkCard(t)+bmPagesCard(t)+koLegsCard(t)+koBoardsCard(t)+lvCard(t);
  return h}
 function setKl(d,v){const t=S.tour;if(ROLE!=='admin'||!t)return;t.kl=Object.assign({},t.kl,{[d]:+v});putTour(t)}
 
@@ -1077,7 +1077,16 @@ function bmPages(t){const pg=[];if(!t)return pg;
  if(hasStats(t))pg.push({k:'s'});
  if(BQ.url)pg.push({k:'q'});
  if(t.rounds){const fin=t.rounds[t.rounds.length-1][0];if(fin.done&&(!t.p3||t.p3.done))pg.unshift({k:'p'})}
- return pg}
+ const off=Array.isArray(t.bmOff)?t.bmOff:[],fl=pg.filter(p=>!off.includes(p.k));
+ return fl.length?fl:pg}
+const BMK=[['L','Livestand groß (laufende Spiele ab Halbfinale)'],['a','Alle Boards'],['g','Gruppentabellen'],['v','Geplanter K.-o.-Baum (Ende Gruppenphase)'],['k','K.-o.-Runden als Liste'],['t','Turnierbaum'],['w','Warteschlange / nächste Spiele'],['s','Statistik (Ø, 180er, Finishes)'],['q','QR-Code „Live aufs Handy“'],['p','Siegerehrung']];
+function setBmOff(k,on){const t=S.tour;if(ROLE!=='admin'||!t)return;let l=(t.bmOff||[]).filter(x=>x!==k);if(!on)l.push(k);t.bmOff=l;putTour(t)}
+function setBmOnly(ks){const t=S.tour;if(ROLE!=='admin'||!t)return;t.bmOff=BMK.map(x=>x[0]).filter(k=>!ks.includes(k));putTour(t)}
+function bmPagesCard(t){if(!t)return '';const off=t.bmOff||[],now=bmPages(t).map(p=>p.k);
+ return `<div class="card"><b>Beamer-Seiten</b><div class="mut" style="font-size:13px">Häkchen = diese Seite läuft auf dem Beamer mit (sobald es sie gibt). Ohne Häkchen wird sie übersprungen. Wirkt sofort.</div>
+ <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">${[['Alle',BMK.map(x=>x[0])],['Nur Livestand + Siegerehrung',['L','p']],['Livestand + Baum',['L','t','p']]].map(([lb,ks])=>`<button class="b s sm" style="flex:none;width:auto" onclick='setBmOnly(${JSON.stringify(ks)})'>${lb}</button>`).join('')}</div>
+ ${BMK.map(([k,lb])=>`<label style="display:flex;gap:8px;align-items:center;margin-top:4px;font-size:15px"><input type="checkbox" style="width:auto" ${off.includes(k)?'':'checked'} onchange="setBmOff('${k}',this.checked)">${lb}${now.includes(k)?' <span style="color:var(--grn);font-size:12px">● läuft gerade</span>':''}</label>`).join('')}
+ <div class="mut" style="font-size:12px;margin-top:6px">Gibt es gerade keine der angehakten Seiten (z. B. „nur Livestand“, aber kein Spiel läuft), zeigt der Beamer vorübergehend alle Seiten.</div></div>`}
 function podium(t){const rs=t.rounds,fin=rs[rs.length-1][0],nm=i=>typeof i==='number'?esc(t.players[i]):'–',sec=fin.w===fin.a?fin.b:fin.a,th=[];
  if(t.p3&&t.p3.done)th.push(t.p3.w);else if(rs.length>1)rs[rs.length-2].forEach(m=>{if(m.done&&!m.bye&&typeof m.a==='number'&&typeof m.b==='number')th.push(m.w===m.a?m.b:m.a)});
  return `<div style='text-align:center;height:100%;display:flex;flex-direction:column;justify-content:center;gap:2.5vh'>${t.logo?`<img class='bmlogo2' src='/logo?v=${t.logo}' alt='' onerror="this.style.display='none'">`:''}<div class='bmt1' style='font-size:5vh'>Siegerehrung</div><div style='font-size:3.2vh' class='mut'>Turniersieger</div><div class='bmbig' style='font-size:11vh'>🏆 ${nm(fin.w)}</div><div style='font-size:5vh'>2. Platz: <b>${nm(sec)}</b></div>${th.length?`<div style='font-size:4vh'>3. Platz: <b>${th.map(nm).join(' · ')}</b></div>`:''}</div>`}
