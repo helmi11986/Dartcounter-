@@ -667,3 +667,9 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
   Abspielknopf = 20 Sekunden probehoeren. "automatisch" = Lied mit dem Spielernamen, sonst
   "Standard". "ohne Musik" ist auch moeglich. Die Zuordnung wird mit dem Turnier gespeichert.
   Die Walk-on-Druckliste zeigt das zugeordnete Lied mit Startstelle.
+- Leitungs-App ab Version 1.5: Dateien auswaehlen (Excel-Import, Walk-on-Lieder, Logo, Sicherung
+  laden), "Sicherung herunterladen" (landet im Ordner Download des Tablets) und Drucken (ueber den
+  Android-Druckdienst) funktionieren jetzt auch in der App. Aeltere App-Versionen: diese Dinge
+  bitte am PC im Browser erledigen.
+- Gedruckter K.-o.-Baum: Spielnummern an der ersten Runde ("Spiel 1" ...), passend zur
+  Walk-on-Reihenfolge.
