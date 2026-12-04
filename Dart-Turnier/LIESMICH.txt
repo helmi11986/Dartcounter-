@@ -673,3 +673,7 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
   bitte am PC im Browser erledigen.
 - Gedruckter K.-o.-Baum: Spielnummern an der ersten Runde ("Spiel 1" ...), passend zur
   Walk-on-Reihenfolge.
+- K.-o.-Boards jetzt an EINER Stelle: Karte "Boards im K.-o." (Reiter "K.-o. vorbereiten" bzw.
+  K.-o.-Ansicht). Oben "Alle Runden" setzt ein Board ueberall auf einmal, pro Runde gibt es
+  "alle" und "wie davor". Gruener Punkt = Tablet verbunden; Warnung, wenn ein eingeplantes
+  Board kein Tablet hat.
