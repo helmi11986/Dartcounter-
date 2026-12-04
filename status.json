@@ -1,15 +1,15 @@
 {
-  "minute": 62.6,
-  "final": false,
-  "stopReason": "",
-  "turns": 4320,
-  "games": 162,
+  "minute": 65.7,
+  "final": true,
+  "stopReason": "Turnier fertig",
+  "turns": 4360,
+  "games": 164,
   "errors": [],
   "spec": {
-    "req": 50783,
-    "ok": 50433,
-    "n304": 280,
+    "req": 52673,
+    "ok": 52043,
+    "n304": 560,
     "fail": 70,
-    "mb": 884.8
+    "mb": 926.8
   }
 }

@@ -10,3 +10,6 @@
 [  60.5 min] Harter Abbruch des Servers, PID 7164
 [  60.5 min] Server wieder da: true nach 5 s
 [  62.6 min] Zwischenstand: Spiele 162 Aufnahmen 4320 JS-Fehler 0
+[  64.9 min] Turnier fertig. Sieger: Spieler 38
+[  65.7 min] Ende: Turnier fertig | Spiele 164 | Aufnahmen 4360 | JS-Fehler 0
+[  65.7 min] Stand: {"gruppenspiele":132,"ergebnisse":164,"ko":"16/16 8/8 4/4 2/2 1/1","p3":true}

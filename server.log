@@ -1,0 +1,22 @@
+4.12.2026, 11:24:34  Kein gespeicherter Stand gefunden - starte leer.
+4.12.2026, 11:24:34   Energiesparmodus und Bildschirmschoner sind aus, solange der Server laeuft.
+4.12.2026, 11:24:34  ======================================================
+4.12.2026, 11:24:34   Dart-Turnier-Server laeuft auf Port 8080
+4.12.2026, 11:24:34    Adresse (Ethernet 4):  http://10.1.0.103:8080
+4.12.2026, 11:24:34    Adresse (vEthernet (nat)):  http://172.31.240.1:8080
+4.12.2026, 11:24:34   Turnierleitung:  http://10.1.0.103:8080/admin   PIN 111111
+4.12.2026, 11:24:34   Board-PIN fuer Tablets: 222222
+4.12.2026, 11:24:34  ======================================================
+4.12.2026, 11:24:34   Turnierleitung wird im Browser geoeffnet ...
+4.12.2026, 11:24:37   Beamer-Ansicht: wird auf dem zweiten Bildschirm geoeffnet (falls angeschlossen).
+4.12.2026, 11:26:30  Online-Livestand bereit: https://answered-degrees-doom-demo.trycloudflare.com/live
+4.12.2026, 12:29:25  Turnierstand geladen aus state.json
+4.12.2026, 12:29:25   Energiesparmodus und Bildschirmschoner sind aus, solange der Server laeuft.
+4.12.2026, 12:29:25  ======================================================
+4.12.2026, 12:29:25   Dart-Turnier-Server laeuft auf Port 8080
+4.12.2026, 12:29:25    Adresse (Ethernet 4):  http://10.1.0.103:8080
+4.12.2026, 12:29:25    Adresse (vEthernet (nat)):  http://172.31.240.1:8080
+4.12.2026, 12:29:25   Turnierleitung:  http://10.1.0.103:8080/admin   PIN 111111
+4.12.2026, 12:29:25   Board-PIN fuer Tablets: 222222
+4.12.2026, 12:29:25  ======================================================
+4.12.2026, 12:29:26  Online-Livestand bereit (Tunnel laeuft weiter, gleiche Adresse): https://answered-degrees-doom-demo.trycloudflare.com/live
