@@ -254,6 +254,11 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { role });
     }
     if (req.method === 'GET' && p === '/logo') return sendLogo(res);
+    if (req.method === 'GET' && p === '/api/walkons') {   // Liste der vorhandenen Einlauflieder (fuer die Druckliste)
+      if (roleOf(String(req.headers['x-pin'] || '')) !== 'admin') return json(res, 401, { error: 'PIN' });
+      let L = []; try { L = fs.readdirSync(path.join(ROOT, 'walkons')).filter(x => /\.(mp3|m4a|ogg|wav)$/i.test(x)); } catch (e) {}
+      return json(res, 200, { files: L });
+    }
     if (req.method === 'GET' && p.startsWith('/walkon/')) {   // Einlaufmusik: Ordner "walkons", Dateiname = Spielername
       let n = ''; try { n = decodeURIComponent(p.slice(8)); } catch (e) {}
       n = n.replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 80);

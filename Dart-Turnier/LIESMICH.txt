@@ -658,3 +658,6 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
   Musik (optional): MP3 mit dem Spielernamen in den Ordner "walkons" legen, z.B.
   "Max Mustermann.mp3". "Standard.mp3" gilt fuer alle ohne eigenes Lied. Die Musik wird nach
   40 Sekunden ausgeblendet. Ton kommt aus dem Beamer-PC (Lautsprecher/Anlage anschliessen).
+- NEU: Walk-on-Reihenfolge drucken: Karte "Walk-on auf Beamer/TV" -> "Reihenfolge drucken".
+  Liste mit Nr., Spiel, Platz, Spieler, Gegner, Infos fuer die Ansage (Gruppenplatz, Durchschnitt,
+  hoechstes Finish, 180er), ob ein Lied im Ordner "walkons" liegt, und Kaestchen zum Abhaken.
