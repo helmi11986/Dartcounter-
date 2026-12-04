@@ -504,5 +504,20 @@ function startTunnel() {
 }
 setTimeout(startTunnel, 1500);
 
+// Energiesparmodus verhindern, solange der Server laeuft (nur Windows, ohne Administratorrechte).
+// Ein kleines PowerShell-Hilfsprogramm meldet "System wird gebraucht" und endet von selbst,
+// sobald dieser Server-Prozess nicht mehr laeuft.
+if (process.platform === 'win32' && cfg.wachHalten !== false) {
+  try {
+    const ps = "$s=Add-Type -PassThru -Name W -Namespace D -MemberDefinition '[DllImport(\"kernel32.dll\")] public static extern uint SetThreadExecutionState(uint f);';" +
+      "$null=$s::SetThreadExecutionState([uint32]2147483651);" +
+      "while(Get-Process -Id " + process.pid + " -ErrorAction SilentlyContinue){Start-Sleep 15};" +
+      "$null=$s::SetThreadExecutionState([uint32]2147483648)";
+    const w = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps], { windowsHide: true, stdio: 'ignore' });
+    w.on('error', () => {}); w.unref();
+    log(' Energiesparmodus und Bildschirmschoner sind aus, solange der Server laeuft.');
+  } catch (e) {}
+}
+
 function bye() { log('Server wird beendet, speichere ...'); dirty = true; saveNow(); process.exit(0); }
 process.on('SIGINT', bye); process.on('SIGTERM', bye);

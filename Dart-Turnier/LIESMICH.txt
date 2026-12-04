@@ -640,3 +640,13 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
   (cloudflared laeuft sonst absichtlich weiter, damit die Online-Adresse bei einem Neustart
   gleich bleibt) und das Beamer-Fenster. Danach laesst sich der Ordner loeschen oder
   verschieben. Der Turnierstand bleibt gespeichert (Ordner "data").
+- NEU: Neue Version einspielen, ohne Daten zu verlieren:
+  1. Neue Zip NEBEN den alten Ordner entpacken (z.B. als "Dart-Turnier-neu").
+  2. Im NEUEN Ordner "daten-uebernehmen.bat" doppelklicken (oder den alten Ordner darauf ziehen).
+     Sie beendet den alten Server und kopiert Turnierstand, Sicherungen, Logo und
+     Einstellungen (PINs, Ports) in den neuen Ordner.
+  3. Im neuen Ordner "start.bat" starten. Alten Ordner danach loeschen.
+- NEU: Solange der Server laeuft, gehen PC und Bildschirm (Beamer) nicht in den
+  Energiesparmodus. Abschalten: in config.json "wachHalten": false eintragen.
+- Tipp fuer den Turniertag: Windows-Einstellungen -> Windows Update -> "Updates fuer 1 Woche
+  aussetzen", damit der PC nicht mitten im Turnier neu startet.

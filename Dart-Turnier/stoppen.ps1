@@ -1,7 +1,8 @@
 # Beendet alles, was zum Dart-Turnier gehoert: Server-Fenster (start.bat), Server (node),
 # Online-Tunnel (cloudflared) und das Beamer-Fenster. Danach laesst sich der Ordner
 # verschieben oder loeschen. Der Turnierstand bleibt im Ordner "data" gespeichert.
-$dir = $PSScriptRoot.TrimEnd('\')
+param([string]$Dir = $PSScriptRoot)
+$dir = (Resolve-Path $Dir).Path.TrimEnd('\')
 $port = 8080
 try { $port = (Get-Content (Join-Path $dir 'config.json') -Raw | ConvertFrom-Json).port } catch {}
 $ports = @($port)

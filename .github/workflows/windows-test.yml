@@ -49,6 +49,10 @@ jobs:
           "Online-Adresse (Tunnel): $pub" | Tee-Object -Append $o
           if($pub){ $tok=$false; for($i=0;$i -lt 30 -and -not $tok;$i++){ Start-Sleep 3; try { $s=Invoke-WebRequest -UseBasicParsing "$pub/api/snapshot" -TimeoutSec 8; $tok=$s.StatusCode -eq 200 } catch {} }; "Online-Livestand aus dem Internet erreichbar: $tok" | Tee-Object -Append $o }
           "Oeffentlicher Livestand lokal (Port 8081): $((Invoke-WebRequest -UseBasicParsing http://localhost:8081/api/snapshot).StatusCode)" | Tee-Object -Append $o
+          $req = (powercfg /requests | Out-String)
+          "Energiesparmodus verhindert (powercfg /requests):" | Tee-Object -Append $o
+          $req | Tee-Object -Append $o
+          if ($req -notmatch 'powershell') { "FEHLER: keine Wach-Anforderung gefunden" | Tee-Object -Append $o; exit 1 }
       - name: Pruefen - Beamer-Fenster (Vollbild, Testrechner hat nur einen Bildschirm)
         shell: pwsh
         run: |
@@ -90,6 +94,28 @@ jobs:
           $frei = $true; try { Rename-Item Dart-Turnier Dart-Turnier-weg -ErrorAction Stop; Rename-Item Dart-Turnier-weg Dart-Turnier } catch { $frei = $false; "Fehler: $($_.Exception.Message)" | Tee-Object -Append $o }
           "Ordner frei (umbenennbar): $frei" | Tee-Object -Append $o
           if ($rest.Count -or $srv -or $srv2 -or -not $frei) { exit 1 }
+      - name: Neue Version - daten-uebernehmen.bat
+        shell: pwsh
+        run: |
+          $o = 'ergebnis\checks.txt'
+          $req = (powercfg /requests | Out-String); "Wach-Anforderung nach stoppen.bat weg: $($req -notmatch 'powershell')" | Tee-Object -Append $o
+          New-Item -ItemType Directory Dart-Neu | Out-Null
+          Get-ChildItem Dart-Turnier | Where-Object { $_.Name -notin @('data','logs','config.json','node','cloudflared.exe') } | Copy-Item -Destination Dart-Neu -Recurse
+          $alt = Get-FileHash Dart-Turnier\data\state.json
+          cmd /c "echo.| Dart-Neu\daten-uebernehmen.bat" | Tee-Object -Append $o
+          $neu = Get-FileHash Dart-Neu\data\state.json -ErrorAction SilentlyContinue
+          $same = $neu -and $alt.Hash -eq $neu.Hash
+          "Turnierstand identisch uebernommen: $same" | Tee-Object -Append $o
+          $cfg = (Get-Content Dart-Neu\config.json -Raw -ErrorAction SilentlyContinue) -match '111111'
+          "Einstellungen (PIN) uebernommen: $cfg" | Tee-Object -Append $o
+          Start-Process -FilePath "$PWD\Dart-Turnier\node\node.exe" -ArgumentList 'server.js' -WorkingDirectory "$PWD\Dart-Neu" -WindowStyle Hidden
+          $ok=$false; for($i=0;$i -lt 30 -and -not $ok;$i++){ Start-Sleep 1; try { $ok=(Invoke-WebRequest -UseBasicParsing http://localhost:8080/healthz -TimeoutSec 2).StatusCode -eq 200 } catch {} }
+          $geladen = Select-String -Path Dart-Neu\logs\server.log -Pattern 'Turnierstand geladen aus state.json' -Quiet
+          "Neuer Server gestartet: $ok, Turnierstand geladen: $geladen" | Tee-Object -Append $o
+          $h=@{'x-pin'='111111'}; $n=0; try { $n = @((Invoke-RestMethod -Headers $h http://localhost:8080/api/info).urls).Count } catch {}
+          "Leitungs-PIN 111111 im neuen Ordner gueltig: $($n -gt 0)" | Tee-Object -Append $o
+          & Dart-Neu\stoppen.ps1 | Tee-Object -Append $o
+          if (-not ($same -and $cfg -and $ok -and $geladen -and $n -gt 0)) { exit 1 }
       - name: Ergebnisse in Zweig windows-test-ergebnis ablegen
         if: always()
         shell: bash
