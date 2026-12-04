@@ -1,0 +1,2 @@
+minute,server_rss_mb,server_cpu_s,healthz_ms,snapshot_ms,snapshot_kb,state_kb,backups,serverlog_kb,results,live,heap_leitung_mb,heap_beamer_mb,heap_tablet1_mb,dom_leitung,spec_req,spec_fail,spec_p95_ms
+0.6,25.0,1.0,63,69,5.3,5.9,0,0.9,0,0,1.9,2.0,2.4,352,32,0,90
