@@ -167,7 +167,8 @@ SICHERUNG UND DATEN
   - Der Turnierstand wird laufend in data\state.json gespeichert und alle 5 Minuten
     zusaetzlich in data\backups\ gesichert. Nach einem Absturz oder Neustart ist
     alles wieder da.
-  - Server beenden: Fenster schliessen (Strg+C). Neuer Start: start.bat.
+  - Server beenden: "stoppen.bat" doppelklicken (beendet Server, Online-Tunnel und Beamer-Fenster).
+    Neuer Start: start.bat.
 
 PINS AENDERN
   In config.json (wird beim ersten Start erzeugt): "adminPin", "boardPin" und "port" (zusaetzlich "publicPort", "tunnel", "publicUrl" fuer den Online-Livestand).
@@ -635,3 +636,7 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
 - Fehler behoben (wichtig): Ohne Internet am PC konnte sich der Server beim wiederholten
   Neustart des Online-Tunnels unter Windows selbst beenden. Jetzt laeuft der Server stabil
   weiter, der Tunnel wird nur im Hintergrund neu versucht.
+- NEU: "stoppen.bat" beendet alles vom Dart-Turnier: Server-Fenster, Server, Online-Tunnel
+  (cloudflared laeuft sonst absichtlich weiter, damit die Online-Adresse bei einem Neustart
+  gleich bleibt) und das Beamer-Fenster. Danach laesst sich der Ordner loeschen oder
+  verschieben. Der Turnierstand bleibt gespeichert (Ordner "data").
