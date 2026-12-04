@@ -53,6 +53,7 @@ if ((Test-Path $ziel) -and (Get-ChildItem $ziel -Recurse -File -ErrorAction Sile
 }
 & robocopy.exe (Join-Path $Alt 'data') $ziel /E /XD beamer-browser /XF tunnel.json /R:2 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { Write-Host 'FEHLER beim Kopieren der Daten. Bitte den Ordner "data" von Hand kopieren.'; exit 1 }
+if (Test-Path (Join-Path $Alt 'walkons')) { & robocopy.exe (Join-Path $Alt 'walkons') (Join-Path $neu 'walkons') /E /XO /R:2 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null; Write-Host 'Walk-on-Lieder uebernommen.' }
 $cfgOk = $false
 if (Test-Path (Join-Path $Alt 'config.json')) { Copy-Item (Join-Path $Alt 'config.json') (Join-Path $neu 'config.json') -Force; $cfgOk = $true }
 Write-Host ''

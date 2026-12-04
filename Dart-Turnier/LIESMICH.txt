@@ -643,8 +643,8 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
 - NEU: Neue Version einspielen, ohne Daten zu verlieren:
   1. Neue Zip NEBEN den alten Ordner entpacken (z.B. als "Dart-Turnier-neu").
   2. Im NEUEN Ordner "daten-uebernehmen.bat" doppelklicken (oder den alten Ordner darauf ziehen).
-     Sie beendet den alten Server und kopiert Turnierstand, Sicherungen, Logo und
-     Einstellungen (PINs, Ports) in den neuen Ordner.
+     Sie beendet den alten Server und kopiert Turnierstand, Sicherungen, Logo,
+     Walk-on-Lieder und Einstellungen (PINs, Ports) in den neuen Ordner.
   3. Im neuen Ordner "start.bat" starten. Alten Ordner danach loeschen.
 - NEU: Solange der Server laeuft, gehen PC und Bildschirm (Beamer) nicht in den
   Energiesparmodus. Abschalten: in config.json "wachHalten": false eintragen.
@@ -661,3 +661,9 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
 - NEU: Walk-on-Reihenfolge drucken: Karte "Walk-on auf Beamer/TV" -> "Reihenfolge drucken".
   Liste mit Nr., Spiel, Platz, Spieler, Gegner, Infos fuer die Ansage (Gruppenplatz, Durchschnitt,
   hoechstes Finish, 180er), ob ein Lied im Ordner "walkons" liegt, und Kaestchen zum Abhaken.
+- NEU: Walk-on-Lieder zuordnen: Reiter "Spieler" -> Karte "Walk-on-Lieder".
+  "Lieder hochladen ..." (MP3/M4A/OGG/WAV, beliebiger Name, landen im Ordner "walkons"),
+  dann pro Spieler ein Lied waehlen, "Start" = ab welcher Stelle (z.B. 0:45 fuer den Refrain),
+  Abspielknopf = 20 Sekunden probehoeren. "automatisch" = Lied mit dem Spielernamen, sonst
+  "Standard". "ohne Musik" ist auch moeglich. Die Zuordnung wird mit dem Turnier gespeichert.
+  Die Walk-on-Druckliste zeigt das zugeordnete Lied mit Startstelle.

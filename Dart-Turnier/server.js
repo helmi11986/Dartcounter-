@@ -191,6 +191,30 @@ function readBody(req, max) {
     req.on('error', no);
   });
 }
+function readRaw(req, max) {
+  return new Promise((ok, no) => {
+    let n = 0; const ch = [];
+    req.on('data', d => { n += d.length; if (n > max) { no(new Error('zu gross')); req.destroy(); return; } ch.push(d); });
+    req.on('end', () => ok(Buffer.concat(ch)));
+    req.on('error', no);
+  });
+}
+const WKD = path.join(ROOT, 'walkons'), WKT = { '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.wav': 'audio/wav' };
+const wkSafe = n => String(n || '').replace(/[\\/:*?"<>|\x00-\x1f]/g, '').replace(/^\.+/, '').trim().slice(0, 120);
+function sendAudio(req, res, f) {   // mit Range-Unterstuetzung, damit die Startstelle angesprungen werden kann
+  let st; try { st = fs.statSync(f); } catch (e) { res.writeHead(404); return res.end(); }
+  const ty = WKT[path.extname(f).toLowerCase()] || 'application/octet-stream', size = st.size;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ''));
+  if (m) {
+    let a = m[1] === '' ? size - (+m[2] || 0) : +m[1], b = m[1] !== '' && m[2] !== '' ? +m[2] : size - 1;
+    if (a < 0) a = 0; if (b >= size) b = size - 1;
+    if (a > b) { res.writeHead(416, { 'Content-Range': 'bytes */' + size }); return res.end(); }
+    res.writeHead(206, { 'Content-Type': ty, 'Content-Range': 'bytes ' + a + '-' + b + '/' + size, 'Accept-Ranges': 'bytes', 'Content-Length': b - a + 1, 'Cache-Control': 'no-store' });
+    return fs.createReadStream(f, { start: a, end: b }).pipe(res);
+  }
+  res.writeHead(200, { 'Content-Type': ty, 'Content-Length': size, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store' });
+  fs.createReadStream(f).pipe(res);
+}
 const LOGOF = path.join(DATA, 'logo.png');
 function logoVer() { try { return Math.round(fs.statSync(LOGOF).mtimeMs); } catch (e) { return 0; } }
 function sendLogo(res) {
@@ -259,16 +283,28 @@ const server = http.createServer(async (req, res) => {
       let L = []; try { L = fs.readdirSync(path.join(ROOT, 'walkons')).filter(x => /\.(mp3|m4a|ogg|wav)$/i.test(x)); } catch (e) {}
       return json(res, 200, { files: L });
     }
-    if (req.method === 'GET' && p.startsWith('/walkon/')) {   // Einlaufmusik: Ordner "walkons", Dateiname = Spielername
+    if (req.method === 'GET' && p.startsWith('/walkon/')) {   // Einlaufmusik nach Spielername (oder Standard)
       let n = ''; try { n = decodeURIComponent(p.slice(8)); } catch (e) {}
-      n = n.replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 80);
-      const dir = path.join(ROOT, 'walkons');
-      const ty = { '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.wav': 'audio/wav' };
-      let f = '';
-      try { const all = fs.readdirSync(dir); const hit = all.find(x => ty[path.extname(x).toLowerCase()] && path.basename(x, path.extname(x)).toLowerCase() === n.toLowerCase()) || (n.toLowerCase() !== 'standard' && all.find(x => ty[path.extname(x).toLowerCase()] && path.basename(x, path.extname(x)).toLowerCase() === 'standard')); if (hit) f = path.join(dir, hit); } catch (e) {}
+      n = wkSafe(n).toLowerCase(); let f = '';
+      try { const all = fs.readdirSync(WKD).filter(x => WKT[path.extname(x).toLowerCase()]), base = x => path.basename(x, path.extname(x)).toLowerCase();
+        const hit = all.find(x => base(x) === n) || (n !== 'standard' && all.find(x => base(x) === 'standard')); if (hit) f = path.join(WKD, hit); } catch (e) {}
       if (!n || !f) { res.writeHead(404); return res.end(); }
-      try { const st = fs.statSync(f); res.writeHead(200, { 'Content-Type': ty[path.extname(f).toLowerCase()], 'Content-Length': st.size, 'Cache-Control': 'no-store' }); return fs.createReadStream(f).pipe(res); }
-      catch (e) { res.writeHead(404); return res.end(); }
+      return sendAudio(req, res, f);
+    }
+    if (req.method === 'GET' && p.startsWith('/walkonfile/')) {   // Einlaufmusik: genau diese Datei
+      let n = ''; try { n = decodeURIComponent(p.slice(12)); } catch (e) {}
+      n = wkSafe(n); if (!n || !WKT[path.extname(n).toLowerCase()]) { res.writeHead(404); return res.end(); }
+      return sendAudio(req, res, path.join(WKD, n));
+    }
+    if (req.method === 'POST' && p === '/api/walkon-upload') {   // Lied aus der Leitung hochladen
+      if (roleOf(String(req.headers['x-pin'] || '')) !== 'admin') return json(res, 401, { error: 'PIN' });
+      let n = ''; try { n = decodeURIComponent(String(req.headers['x-name'] || '')); } catch (e) {}
+      n = wkSafe(n); if (!n || !WKT[path.extname(n).toLowerCase()]) return json(res, 400, { error: 'Nur MP3, M4A, OGG oder WAV' });
+      let buf; try { buf = await readRaw(req, 40 * 1024 * 1024); } catch (e) { return json(res, 413, { error: 'Datei zu gross (max. 40 MB)' }); }
+      if (buf.length < 100) return json(res, 400, { error: 'Datei leer' });
+      try { fs.mkdirSync(WKD, { recursive: true }); fs.writeFileSync(path.join(WKD, n), buf); } catch (e) { return json(res, 500, { error: 'Speichern fehlgeschlagen' }); }
+      log('Walk-on-Lied hochgeladen: ' + n);
+      return json(res, 200, { ok: true, name: n });
     }
     if (p === '/api/logo' && (req.method === 'POST' || req.method === 'DELETE')) {
       if (roleOf(String(req.headers['x-pin'] || '')) !== 'admin') return json(res, 401, { error: 'PIN' });
