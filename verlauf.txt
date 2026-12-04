@@ -1,3 +1,4 @@
 [   0.5 min] Auslosung fertig: 7/7/6/6/6/6/6/6
 [   0.6 min] Zwischenstand: Spiele 0 Aufnahmen 0 JS-Fehler 0
 [  16.1 min] Zwischenstand: Spiele 43 Aufnahmen 1254 JS-Fehler 0
+[  31.6 min] Zwischenstand: Spiele 90 Aufnahmen 2503 JS-Fehler 0
