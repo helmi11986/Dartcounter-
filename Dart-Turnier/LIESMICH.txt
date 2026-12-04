@@ -692,3 +692,5 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
   * Walk-on-Karte: Auswahl der Runde (Achtelfinale ... Finale + Spiel um Platz 3).
   * "Ausblenden" blendet die Musik in 3 Sekunden aus.
   * Spitzname und Verein erscheinen beim Walk-on und auf der Druckliste.
+- Spielerprofile vorab: Die Namen aus der Anmeldeliste (eingetippt oder aus Excel geladen)
+  erscheinen automatisch in "Spielerprofile & Walk-on-Lieder" - einfach Lieder zuordnen.
