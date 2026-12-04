@@ -701,3 +701,5 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
   Tablet-Warnung steht in einer Zeile, und bei startbereiten Spielen steht das Board dabei.
 - Walk-on: In der Leitung steht beim gerade gezeigten Spieler der Songtitel ("Musik: ♪ ...").
   Nur fuer dich - auf dem Beamer erscheint er nicht.
+- Walk-on auf dem Beamer zeigt unten zusaetzlich das Board (z. B. "BOARD 3"), auf dem das
+  Spiel laeuft bzw. als Naechstes startet. Steht noch kein Board fest, fehlt die Zeile.
