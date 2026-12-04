@@ -681,3 +681,6 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
   oder K.-o.-Ansicht -> Karte "Beamer-Seiten". Haekchen = Seite laeuft mit. Schnellknoepfe
   "Alle", "Nur Livestand + Siegerehrung", "Livestand + Baum". Gibt es gerade keine der
   angehakten Seiten, zeigt der Beamer voruebergehend alle.
+- Walk-on: Waehrend ein Walk-on laeuft, gibt es in der Walk-on-Karte "Musik aus/an", "Leiser",
+  "Lauter" und "laenger laufen lassen" (dann wird nicht nach 40 Sekunden ausgeblendet).
+  Lautstaerke und "laenger" gelten auch fuer die naechsten Spieler.
