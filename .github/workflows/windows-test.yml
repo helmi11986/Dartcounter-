@@ -30,7 +30,8 @@ jobs:
         shell: pwsh
         run: |
           Start-Process -FilePath cmd.exe -ArgumentList '/c','start.bat > ..\ergebnis\start-bat-ausgabe.txt 2>&1' -WorkingDirectory "$PWD\Dart-Turnier"
-          $ok=$false; for($i=0;$i -lt 90 -and -not $ok;$i++){ Start-Sleep 1; try { $r=Invoke-WebRequest -UseBasicParsing http://localhost:8080/healthz -TimeoutSec 2; $ok=$r.StatusCode -eq 200 } catch {} }
+          $ok=$false; $err=''; for($i=0;$i -lt 90 -and -not $ok;$i++){ Start-Sleep 1; try { $r=Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8080/healthz -TimeoutSec 3; $ok=$r.StatusCode -eq 200 } catch { $err=$_.Exception.Message } }
+          "Letzter Fehler beim Warten: $err" | Tee-Object -Append ergebnis\checks.txt
           "Server erreichbar: $ok (nach $i s)" | Tee-Object ergebnis\checks.txt
           if(-not $ok){ exit 1 }
       - name: Pruefen - Node-Version, Firewall, Browser, Online-Livestand
@@ -109,7 +110,9 @@ jobs:
           $cfg = (Get-Content Dart-Neu\config.json -Raw -ErrorAction SilentlyContinue) -match '111111'
           "Einstellungen (PIN) uebernommen: $cfg" | Tee-Object -Append $o
           Start-Process -FilePath "$PWD\Dart-Turnier\node\node.exe" -ArgumentList 'server.js' -WorkingDirectory "$PWD\Dart-Neu" -WindowStyle Hidden
-          $ok=$false; for($i=0;$i -lt 30 -and -not $ok;$i++){ Start-Sleep 1; try { $ok=(Invoke-WebRequest -UseBasicParsing http://localhost:8080/healthz -TimeoutSec 2).StatusCode -eq 200 } catch {} }
+          $t0=Get-Date; $ok=$false; $err=''; for($i=0;$i -lt 60 -and -not $ok;$i++){ Start-Sleep 1; try { $ok=(Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8080/healthz -TimeoutSec 3).StatusCode -eq 200 } catch { $err=$_.Exception.Message } }
+          "Wartezeit neuer Server: $([int]((Get-Date)-$t0).TotalSeconds) s, letzter Fehler: $err" | Tee-Object -Append $o
+          Get-Content Dart-Neu\logs\server.log -ErrorAction SilentlyContinue | Select-Object -First 6 | Tee-Object -Append $o
           $geladen = Select-String -Path Dart-Neu\logs\server.log -Pattern 'Turnierstand geladen aus state.json' -Quiet
           "Neuer Server gestartet: $ok, Turnierstand geladen: $geladen" | Tee-Object -Append $o
           $h=@{'x-pin'='111111'}; $n=0; try { $n = @((Invoke-RestMethod -Headers $h http://localhost:8080/api/info).urls).Count } catch {}
