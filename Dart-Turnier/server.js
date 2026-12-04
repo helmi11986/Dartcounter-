@@ -254,6 +254,17 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { role });
     }
     if (req.method === 'GET' && p === '/logo') return sendLogo(res);
+    if (req.method === 'GET' && p.startsWith('/walkon/')) {   // Einlaufmusik: Ordner "walkons", Dateiname = Spielername
+      let n = ''; try { n = decodeURIComponent(p.slice(8)); } catch (e) {}
+      n = n.replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 80);
+      const dir = path.join(ROOT, 'walkons');
+      const ty = { '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.wav': 'audio/wav' };
+      let f = '';
+      try { const all = fs.readdirSync(dir); const hit = all.find(x => ty[path.extname(x).toLowerCase()] && path.basename(x, path.extname(x)).toLowerCase() === n.toLowerCase()) || (n.toLowerCase() !== 'standard' && all.find(x => ty[path.extname(x).toLowerCase()] && path.basename(x, path.extname(x)).toLowerCase() === 'standard')); if (hit) f = path.join(dir, hit); } catch (e) {}
+      if (!n || !f) { res.writeHead(404); return res.end(); }
+      try { const st = fs.statSync(f); res.writeHead(200, { 'Content-Type': ty[path.extname(f).toLowerCase()], 'Content-Length': st.size, 'Cache-Control': 'no-store' }); return fs.createReadStream(f).pipe(res); }
+      catch (e) { res.writeHead(404); return res.end(); }
+    }
     if (p === '/api/logo' && (req.method === 'POST' || req.method === 'DELETE')) {
       if (roleOf(String(req.headers['x-pin'] || '')) !== 'admin') return json(res, 401, { error: 'PIN' });
       if (req.method === 'DELETE') { try { fs.unlinkSync(LOGOF); } catch (e) {} return json(res, 200, { ok: true, logo: 0 }); }

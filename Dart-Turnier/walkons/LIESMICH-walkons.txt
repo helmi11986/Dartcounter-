@@ -1,0 +1,5 @@
+Hier MP3-Dateien fuer die Einlaufmusik ablegen.
+Dateiname = Spielername, genau wie in der Turnierliste, z.B. "Max Mustermann.mp3".
+Erlaubt: .mp3 .m4a .ogg .wav
+"Standard.mp3" wird fuer alle Spieler ohne eigenes Lied verwendet (optional).
+Ohne Datei laeuft der Walk-on ohne Musik.

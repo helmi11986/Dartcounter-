@@ -650,3 +650,11 @@ NEU: Geplanter K.-o.-Baum schon waehrend der Gruppenphase
   Energiesparmodus. Abschalten: in config.json "wachHalten": false eintragen.
 - Tipp fuer den Turniertag: Windows-Einstellungen -> Windows Update -> "Updates fuer 1 Woche
   aussetzen", damit der PC nicht mitten im Turnier neu startet.
+- NEU: Walk-on auf Beamer/TV. Turnierleitung -> K.-o.-Ansicht (oder "K.-o. vorbereiten", sobald
+  die Gruppenphase fertig ist) -> Karte "Walk-on auf Beamer/TV". Alle Qualifizierten stehen in der
+  Reihenfolge der Spiele da. Anklicken (oder "Naechster") = der Spieler laeuft auf dem Beamer
+  mit Animation, Gruppenplatz, Bilanz, Durchschnitt, hoechstem Finish, 180ern und seinem
+  Gegner ein. "Walk-on beenden" = zurueck zur normalen Beamer-Ansicht.
+  Musik (optional): MP3 mit dem Spielernamen in den Ordner "walkons" legen, z.B.
+  "Max Mustermann.mp3". "Standard.mp3" gilt fuer alle ohne eigenes Lied. Die Musik wird nach
+  40 Sekunden ausgeblendet. Ton kommt aus dem Beamer-PC (Lautsprecher/Anlage anschliessen).
